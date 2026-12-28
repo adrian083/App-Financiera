@@ -2023,3 +2023,42 @@ def comando_voz_ejecutar(request):
         return JsonResponse({'ok': True, 'mensaje': 'Notificaciones marcadas como leídas.', 'reload': True})
 
     return JsonResponse({'ok': False, 'mensaje': 'Acción no soportada.'}, status=400)
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def limpiar_datos_perfil(request):
+    """Elimina toda la información financiera del usuario autenticado manteniendo su cuenta."""
+    confirmacion = (request.POST.get('confirmacion') or '').strip().upper()
+    password = request.POST.get('password') or ''
+
+    if confirmacion != 'BORRAR':
+        messages.error(request, 'Debes escribir exactamente "BORRAR" para confirmar la limpieza de datos.')
+        return redirect('perfil')
+
+    if request.user.has_usable_password() and not request.user.check_password(password):
+        messages.error(request, 'La contraseña ingresada es incorrecta.')
+        return redirect('perfil')
+
+    u = request.user
+    Movimiento.objects.filter(usuario=u).delete()
+    CicloMensual.objects.filter(usuario=u).delete()
+    GastoFijoPlantilla.objects.filter(usuario=u).delete()
+    EventoCalendario.objects.filter(usuario=u).delete()
+    Subcategoria.objects.filter(usuario=u).delete()
+    Categoria.objects.filter(usuario=u).delete()
+    NotificacionLeida.objects.filter(usuario=u).delete()
+
+    Inversion.objects.filter(usuario=u).delete()
+    MetaAhorro.objects.filter(usuario=u).delete()
+    MovimientoPatrimonio.objects.filter(usuario=u).delete()
+    FondoAhorro.objects.filter(usuario=u).update(saldo_disponible=Decimal('0'))
+
+    cfg = ConfiguracionUsuario.obtener(u)
+    cfg.salario_base = Decimal('0')
+    cfg.configurado = False
+    cfg.save(update_fields=['salario_base', 'configurado'])
+
+    messages.success(request, 'Todos tus datos financieros fueron eliminados. Puedes empezar desde cero.')
+    return redirect('configuracion_inicial')

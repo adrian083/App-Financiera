@@ -7,15 +7,15 @@
 
 {% block content %}
 <!-- ===================== SETTINGS TABS ===================== -->
-<div class="mb-6 flex flex-wrap gap-1 p-1 rounded-2xl bg-fintech-card border border-fintech-border w-full sm:w-auto sm:inline-flex">
-    <a href="{% url 'configuracion_editar' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
-        <i class="fas fa-user text-xs"></i> Perfil y preferencias
+<div class="mb-6 flex flex-wrap gap-1 p-1 rounded-lg bg-[#111622] border border-white/[0.08] w-full sm:w-auto sm:inline-flex">
+    <a href="{% url 'configuracion_editar' %}" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white">
+        <i class="fas fa-user text-[11px]"></i> Perfil y preferencias
     </a>
-    <a href="{% url 'categorias_lista' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-fintech-emerald/15 text-fintech-emeraldLight border border-fintech-emerald/30 shadow-sm">
-        <i class="fas fa-tags text-xs"></i> Categorías & Subcategorías
+    <a href="{% url 'categorias_lista' %}" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium bg-white/[0.07] text-white border border-white/[0.08]">
+        <i class="fas fa-tags text-[11px] text-[#3B82F6]"></i> Categorías & Subcategorías
     </a>
-    <a href="{% url 'gastos_fijos_lista' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
-        <i class="fas fa-calendar-alt text-xs"></i> Gastos fijos
+    <a href="{% url 'gastos_fijos_lista' %}" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white">
+        <i class="fas fa-calendar-alt text-[11px]"></i> Gastos fijos
     </a>
 </div>
 
@@ -127,12 +127,12 @@
     <div class="xl:col-span-1 space-y-5">
         <!-- Card 1: Crear Categoría -->
         <div class="fin-card p-5 lg:p-6">
-            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-fintech-border">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-fintech-emerald to-fintech-cyan flex items-center justify-center text-white shadow-md">
-                    <i class="fas fa-folder-plus"></i>
+            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-white/[0.08]">
+                <div class="w-9 h-9 rounded-lg bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#3B82F6]">
+                    <i class="fas fa-folder-plus text-sm"></i>
                 </div>
                 <div>
-                    <h3 class="text-white font-bold text-base leading-tight">Nueva Categoría</h3>
+                    <h3 class="text-white font-semibold text-sm leading-tight">Nueva Categoría</h3>
                     <p class="text-slate-400 text-xs">Agrupador principal de gastos</p>
                 </div>
             </div>
@@ -140,12 +140,12 @@
                 {% csrf_token %}
                 {% for field in form %}
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ field.label }}</label>
+                    <label class="form-label">{{ field.label }}</label>
                     {{ field }}
-                    {% for e in field.errors %}<p class="text-xs text-fintech-rose mt-1">{{ e }}</p>{% endfor %}
+                    {% for e in field.errors %}<p class="text-xs text-red-400 mt-1">{{ e }}</p>{% endfor %}
                 </div>
                 {% endfor %}
-                <button type="submit" class="w-full bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white py-3 rounded-xl font-semibold hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-fintech-emerald/25 text-sm">
+                <button type="submit" class="w-full fin-btn-primary py-2.5 text-sm">
                     Guardar Categoría
                 </button>
             </form>
@@ -153,12 +153,12 @@
 
         <!-- Card 2: Crear Subcategoría -->
         <div class="fin-card p-5 lg:p-6">
-            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-fintech-border">
-                <div class="w-10 h-10 rounded-xl bg-fintech-cyan/20 border border-fintech-cyan/40 flex items-center justify-center text-fintech-cyan shadow-md">
-                    <i class="fas fa-tags"></i>
+            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-white/[0.08]">
+                <div class="w-9 h-9 rounded-lg bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#3B82F6]">
+                    <i class="fas fa-tags text-sm"></i>
                 </div>
                 <div>
-                    <h3 class="text-white font-bold text-base leading-tight">Nueva Subcategoría</h3>
+                    <h3 class="text-white font-semibold text-sm leading-tight">Nueva Subcategoría</h3>
                     <p class="text-slate-400 text-xs">Desglose específico de una categoría</p>
                 </div>
             </div>
@@ -166,12 +166,12 @@
                 {% csrf_token %}
                 {% for field in form_sub %}
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ field.label }}</label>
+                    <label class="form-label">{{ field.label }}</label>
                     {{ field }}
-                    {% for e in field.errors %}<p class="text-xs text-fintech-rose mt-1">{{ e }}</p>{% endfor %}
+                    {% for e in field.errors %}<p class="text-xs text-red-400 mt-1">{{ e }}</p>{% endfor %}
                 </div>
                 {% endfor %}
-                <button type="submit" class="w-full bg-fintech-cyan text-slate-950 py-3 rounded-xl font-semibold hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-fintech-cyan/25 text-sm">
+                <button type="submit" class="w-full fin-btn-secondary py-2.5 text-sm hover:border-[#2563EB]/50">
                     Guardar Subcategoría
                 </button>
             </form>

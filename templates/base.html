@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#0A0D14">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="FinanzasApp">
@@ -21,14 +21,16 @@
                 extend: {
                     colors: {
                         fintech: {
-                            bg: '#0F172A',
-                            bg2: '#111827',
-                            card: '#1E293B',
-                            border: '#334155',
+                            bg: '#0A0D14',
+                            bg2: '#111622',
+                            card: '#111622',
+                            elevated: '#171E2E',
+                            border: '#1F2937',
+                            accent: '#2563EB',
                             emerald: '#10B981',
                             emeraldLight: '#34D399',
-                            rose: '#F43F5E',
-                            cyan: '#06B6D4',
+                            rose: '#EF4444',
+                            cyan: '#3B82F6',
                         }
                     },
                     fontFamily: {
@@ -36,21 +38,14 @@
                         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
                     },
                     animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'fade-in': 'fadeIn .5s ease-out both',
-                        'fade-in-up': 'fadeInUp .55s cubic-bezier(0.22,1,0.36,1) both',
-                        'scale-in': 'scaleIn .4s cubic-bezier(0.22,1,0.36,1) both',
-                        'glow': 'glow 2.4s ease-in-out infinite',
-                        'float': 'float 6s ease-in-out infinite',
-                        'shimmer': 'shimmer 2.2s linear infinite',
+                        'fade-in': 'fadeIn .18s ease-out both',
+                        'fade-in-up': 'fadeInUp .2s ease-out both',
+                        'scale-in': 'scaleIn .16s ease-out both',
                     },
                     keyframes: {
                         fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
-                        fadeInUp: { '0%': { opacity: '0', transform: 'translateY(16px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
-                        scaleIn: { '0%': { opacity: '0', transform: 'scale(.96)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
-                        glow: { '0%,100%': { opacity: '.55' }, '50%': { opacity: '1' } },
-                        float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
-                        shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+                        fadeInUp: { '0%': { opacity: '0', transform: 'translateY(8px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        scaleIn: { '0%': { opacity: '0', transform: 'scale(.98)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
                     },
                 }
             }
@@ -61,101 +56,118 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
-        html, body { background-color: #0F172A; color: #f8fafc; }
+        :root {
+            --bg-canvas: #0A0D14;
+            --bg-surface: #111622;
+            --bg-elevated: #171E2E;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --text-primary: #F3F4F6;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --accent: #2563EB;
+            --accent-hover: #1D4ED8;
+            --accent-soft: rgba(37, 99, 235, 0.12);
+        }
+
+        html, body { background-color: var(--bg-canvas); color: var(--text-primary); }
         body {
-            font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent;
-            /* Ambient neon glow field */
-            background-color: #0B1120;
-            background-image:
-                radial-gradient(60rem 60rem at 15% -10%, rgba(6,182,212,0.10), transparent 60%),
-                radial-gradient(50rem 50rem at 110% 10%, rgba(16,185,129,0.10), transparent 55%),
-                radial-gradient(40rem 40rem at 50% 120%, rgba(99,102,241,0.06), transparent 60%);
-            background-attachment: fixed;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            background-color: var(--bg-canvas);
         }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-        /* Thin themed scrollbar for the main area */
-        ::-webkit-scrollbar { width: 10px; height: 10px; }
-        ::-webkit-scrollbar-track { background: #0B1120; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 6px; border: 2px solid #0B1120; }
-        ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-canvas); }
+        ::-webkit-scrollbar-thumb { background: #263042; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #37455E; }
         [x-cloak] { display: none !important; }
 
-        /* ===== Premium glass & neon utilities ===== */
-        .glass {
-            background: rgba(15,23,42,0.72);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(148,163,184,0.14);
-        }
+        /* ===== Sistema de Diseño Editorial Sobrio (Stripe / Linear / Banca Privada) ===== */
+        .glass,
         .glass-strong {
-            background: rgba(17,24,39,0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(148,163,184,0.16);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
         }
-        /* Card with subtle gradient border + hover glow lift */
         .fin-card {
             position: relative;
-            background: linear-gradient(160deg, rgba(30,41,59,0.85), rgba(17,24,39,0.9));
-            border: 1px solid rgba(148,163,184,0.12);
-            border-radius: 1.25rem;
-            transition: transform .3s cubic-bezier(0.22,1,0.36,1), box-shadow .3s ease, border-color .3s ease;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+            transition: border-color .15s ease, background-color .15s ease;
         }
         .fin-card:hover {
-            transform: translateY(-3px);
-            border-color: rgba(6,182,212,0.35);
-            box-shadow: 0 14px 40px -12px rgba(6,182,212,0.28), 0 0 0 1px rgba(6,182,212,0.10) inset;
+            border-color: var(--border-strong);
         }
-        .glow-emerald { box-shadow: 0 0 0 1px rgba(16,185,129,0.25), 0 12px 40px -14px rgba(16,185,129,0.55); }
-        .glow-cyan { box-shadow: 0 0 0 1px rgba(6,182,212,0.25), 0 12px 40px -14px rgba(6,182,212,0.55); }
-        .glow-rose { box-shadow: 0 0 0 1px rgba(244,63,94,0.25), 0 12px 40px -14px rgba(244,63,94,0.55); }
-        .text-gradient {
-            background: linear-gradient(120deg, #34D399, #06B6D4);
-            -webkit-background-clip: text; background-clip: text; color: transparent;
+        .fin-panel {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.625rem;
         }
-        .text-gradient-rose {
-            background: linear-gradient(120deg, #FB7185, #F43F5E);
-            -webkit-background-clip: text; background-clip: text; color: transparent;
+        .fin-btn-primary {
+            background-color: var(--accent);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.625rem;
+            font-weight: 600;
+            transition: background-color .15s ease, opacity .15s ease;
         }
-        /* Live status dot */
+        .fin-btn-primary:hover { background-color: var(--accent-hover); }
+        .fin-btn-secondary {
+            background-color: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.625rem;
+            font-weight: 500;
+            transition: border-color .15s ease, background-color .15s ease;
+        }
+        .fin-btn-secondary:hover { border-color: var(--border-strong); }
+        .fin-btn-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 0.625rem;
+            font-weight: 600;
+        }
+        .fin-btn-danger:hover { background-color: rgba(239, 68, 68, 0.18); }
+        .fin-table-head {
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+
+        /* Neutralización de clases legacy para consistencia total */
+        .glow-emerald, .glow-cyan, .glow-rose { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+        .text-gradient { color: #F9FAFB; }
+        .text-gradient-rose { color: #F87171; }
         .status-dot { position: relative; }
-        .status-dot::after {
-            content: ''; position: absolute; inset: 0; border-radius: 9999px;
-            box-shadow: 0 0 0 0 rgba(52,211,153,0.7); animation: ping 1.8s cubic-bezier(0,0,0.2,1) infinite;
-        }
-        @keyframes ping { 75%,100% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } }
-        /* Animated gradient progress fill */
         .progress-fill {
-            background: linear-gradient(90deg, #10B981, #06B6D4);
-            background-size: 200% 100%;
-            animation: shimmer 2.2s linear infinite;
-            transition: width 1s cubic-bezier(0.22,1,0.36,1);
+            background: var(--accent);
+            transition: width .4s ease;
         }
-        /* Universal micro-interactions for tactile feel */
+
+        .monto-dinero, .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
         a, button { -webkit-tap-highlight-color: transparent; }
-        button:not(:disabled):active,
-        a[href]:active { transform: scale(0.985); }
-        button, a[href] { transition: transform .15s ease, opacity .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease; }
-        /* Stagger children fade for lists/grids that opt in */
-        .stagger > * { animation: fadeInUp .5s cubic-bezier(0.22,1,0.36,1) both; }
-        .stagger > *:nth-child(1){animation-delay:.02s}.stagger > *:nth-child(2){animation-delay:.06s}
-        .stagger > *:nth-child(3){animation-delay:.10s}.stagger > *:nth-child(4){animation-delay:.14s}
-        .stagger > *:nth-child(5){animation-delay:.18s}.stagger > *:nth-child(6){animation-delay:.22s}
-        .stagger > *:nth-child(7){animation-delay:.26s}.stagger > *:nth-child(8){animation-delay:.30s}
-        @keyframes fadeInUp { 0%{opacity:0;transform:translateY(16px)} 100%{opacity:1;transform:translateY(0)} }
+        button, a[href] { transition: opacity .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease; }
+
         @media (prefers-reduced-motion: reduce) {
             *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
 
         /* ===== Modo Privacidad: ocultar montos monetarios ===== */
-        /* Cuando <body> tiene .modo-privacidad, los montos (.monto-dinero) se
-           reemplazan visualmente por puntos sin perder el valor real del DOM. */
         body.modo-privacidad .monto-dinero {
             position: relative;
             color: transparent !important;
-            -webkit-background-clip: initial !important;
-            background-clip: initial !important;
             user-select: none;
         }
         body.modo-privacidad .monto-dinero::after {
@@ -165,12 +177,11 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #94A3B8;
+            color: #6B7280;
             letter-spacing: 0.16em;
             font-weight: 700;
             white-space: nowrap;
         }
-
         body.modo-privacidad .privacy-hide {
             position: relative;
             overflow: hidden;
@@ -185,7 +196,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #94A3B8;
+            color: #6B7280;
             letter-spacing: 0.16em;
             font-weight: 700;
             padding: 0.5rem;
@@ -210,37 +221,32 @@
 {% if user.is_authenticated %}
     {% with url_name=request.resolver_match.url_name %}
     <!-- ===================== DESKTOP SIDEBAR ===================== -->
-    <aside class="hidden lg:flex fixed left-0 top-0 h-screen w-64 glass-strong border-r border-fintech-border flex-col z-40">
-        <div class="flex items-center gap-3 px-6 h-20 border-b border-fintech-border shrink-0">
-            <div class="relative">
-                <div class="absolute -inset-1 rounded-full bg-gradient-to-br from-fintech-emerald to-fintech-cyan opacity-40 blur-md animate-glow"></div>
-                <span class="relative block">{% include 'partials/logo.html' with size='w-11 h-11' %}</span>
-            </div>
+    <aside class="hidden lg:flex fixed left-0 top-0 h-screen w-64 bg-[#111622] border-r border-white/[0.08] flex-col z-40">
+        <div class="flex items-center gap-3 px-5 h-16 border-b border-white/[0.08] shrink-0">
+            <span class="block">{% include 'partials/logo.html' with size='w-9 h-9' %}</span>
             <div class="leading-tight">
-                <h1 class="text-white font-bold text-lg tracking-tight">FinanzasApp</h1>
-                <p class="text-slate-400 text-xs">Finanzas personales</p>
+                <h1 class="text-white font-semibold text-base tracking-tight">FinanzasApp</h1>
+                <p class="text-slate-400 text-[11px]">Banca personal</p>
             </div>
         </div>
 
-        <nav class="flex-1 overflow-y-auto p-4 space-y-1 scrollbar-hide">
+        <nav class="flex-1 overflow-y-auto p-3 space-y-0.5 scrollbar-hide">
             {% include 'partials/nav_links.html' with variant='sidebar' url_name=url_name %}
         </nav>
 
-        <div class="p-4 border-t border-fintech-border shrink-0">
-            <div class="flex items-center gap-3 px-3 py-3 rounded-xl glass border border-fintech-border hover:border-fintech-emerald/40 transition-colors">
+        <div class="p-3 border-t border-white/[0.08] shrink-0">
+            <div class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#171E2E] border border-white/[0.08]">
                 <a href="{% url 'perfil' %}" title="Ver mi perfil" class="relative shrink-0">
-                    <span class="absolute -inset-0.5 rounded-full bg-gradient-to-br from-fintech-emerald to-fintech-cyan opacity-50 blur-sm"></span>
-                    <span class="relative block">{% include 'partials/avatar.html' with size='w-10 h-10' text='text-sm' %}</span>
-                    <span class="status-dot absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-fintech-emeraldLight ring-2 ring-fintech-card"></span>
+                    {% include 'partials/avatar.html' with size='w-9 h-9' text='text-xs' %}
                 </a>
                 <a href="{% url 'perfil' %}" class="flex-1 min-w-0">
-                    <p class="text-white font-semibold text-sm truncate">{{ user.first_name|default:user.username }}</p>
-                    <p class="text-slate-400 text-xs truncate">@{{ user.username }}</p>
+                    <p class="text-white font-medium text-sm truncate">{{ user.first_name|default:user.username }}</p>
+                    <p class="text-slate-400 text-[11px] truncate">@{{ user.username }}</p>
                 </a>
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
-                    <button type="submit" title="Cerrar sesión" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-fintech-rose hover:bg-fintech-rose/10 transition-colors">
-                        <i class="fas fa-sign-out-alt"></i>
+                    <button type="submit" title="Cerrar sesión" class="w-8 h-8 rounded-md flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-white/[0.04]">
+                        <i class="fas fa-sign-out-alt text-sm"></i>
                     </button>
                 </form>
             </div>
@@ -248,38 +254,32 @@
     </aside>
 
     <!-- ===================== MOBILE TOP BAR ===================== -->
-    <header class="lg:hidden sticky top-0 z-40 glass border-b border-fintech-border">
-        <div class="flex items-center justify-between px-4 h-16">
+    <header class="lg:hidden sticky top-0 z-40 bg-[#111622] border-b border-white/[0.08]">
+        <div class="flex items-center justify-between px-4 h-14">
             <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5">
-                <span class="relative">
-                    <span class="absolute -inset-1 rounded-full bg-gradient-to-br from-fintech-emerald to-fintech-cyan opacity-40 blur-md"></span>
-                    <span class="relative block">{% include 'partials/logo.html' with size='w-9 h-9' %}</span>
-                </span>
-                <span class="text-white font-bold text-base tracking-tight">FinanzasApp</span>
+                {% include 'partials/logo.html' with size='w-8 h-8' %}
+                <span class="text-white font-semibold text-sm tracking-tight">FinanzasApp</span>
             </a>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="abrirAsistenteVoz()" title="Comando de voz" aria-label="Comando de voz" class="w-10 h-10 rounded-full glass border border-fintech-border flex items-center justify-center text-fintech-emeraldLight hover:border-fintech-emerald/50 active:scale-95">
-                    <i class="fas fa-microphone text-sm"></i>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="abrirAsistenteVoz()" title="Comando de voz" aria-label="Comando de voz" class="w-9 h-9 rounded-lg bg-[#171E2E] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white">
+                    <i class="fas fa-microphone text-xs"></i>
                 </button>
-                <button type="button" onclick="abrirNotificaciones()" title="Notificaciones" class="relative w-10 h-10 rounded-full glass border border-fintech-border flex items-center justify-center text-slate-200 active:scale-95">
-                    <i class="fas fa-bell text-sm"></i>
+                <button type="button" onclick="abrirNotificaciones()" title="Notificaciones" class="relative w-9 h-9 rounded-lg bg-[#171E2E] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white">
+                    <i class="fas fa-bell text-xs"></i>
                     {% if notificaciones_count > 0 %}
-                    <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-fintech-rose text-white text-[10px] font-extrabold rounded-full flex items-center justify-center shadow-lg animate-pulse">
+                    <span class="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                         {{ notificaciones_count }}
                     </span>
                     {% endif %}
                 </button>
-                <button type="button" data-privacy-toggle title="Ocultar/mostrar saldos" aria-label="Alternar modo privacidad" class="w-10 h-10 rounded-full glass border border-fintech-border flex items-center justify-center text-slate-200 active:scale-95">
-                    <i class="fas fa-eye text-sm" data-privacy-icon></i>
+                <button type="button" data-privacy-toggle title="Ocultar/mostrar saldos" aria-label="Alternar modo privacidad" class="w-9 h-9 rounded-lg bg-[#171E2E] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white">
+                    <i class="fas fa-eye text-xs" data-privacy-icon></i>
                 </button>
-                <a href="{% url 'configuracion_editar' %}" title="Cambiar moneda" class="flex items-center gap-1.5 h-10 px-3 rounded-full glass border border-fintech-border text-slate-200 active:scale-95">
-                    <i class="fas fa-coins text-fintech-cyan text-xs"></i>
-                    <span class="font-semibold text-xs">{{ moneda_activa.codigo }}</span>
+                <a href="{% url 'configuracion_editar' %}" title="Cambiar moneda" class="flex items-center gap-1 h-9 px-2.5 rounded-lg bg-[#171E2E] border border-white/[0.08] text-slate-200">
+                    <span class="font-medium text-xs">{{ moneda_activa.codigo }}</span>
                 </a>
-                <a href="{% url 'perfil' %}" title="Mi perfil" class="relative">
-                    <span class="absolute -inset-0.5 rounded-full bg-gradient-to-br from-fintech-emerald to-fintech-cyan opacity-50 blur-sm"></span>
-                    <span class="relative block">{% include 'partials/avatar.html' with size='w-10 h-10' text='text-sm' %}</span>
-                    <span class="status-dot absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-fintech-emeraldLight ring-2 ring-fintech-bg"></span>
+                <a href="{% url 'perfil' %}" title="Mi perfil" class="shrink-0">
+                    {% include 'partials/avatar.html' with size='w-9 h-9' text='text-xs' %}
                 </a>
             </div>
         </div>
@@ -288,38 +288,36 @@
     <!-- ===================== MAIN AREA ===================== -->
     <div class="lg:ml-64 flex flex-col min-h-screen">
         <!-- Desktop top header -->
-        <header class="hidden lg:flex sticky top-0 z-30 h-20 items-center justify-between px-8 glass border-b border-fintech-border">
+        <header class="hidden lg:flex sticky top-0 z-30 h-16 items-center justify-between px-8 bg-[#0A0D14]/95 border-b border-white/[0.08]">
             <div>
-                <p class="text-slate-400 text-sm">{% block header_eyebrow %}Bienvenido de nuevo{% endblock %}</p>
-                <h2 class="text-white font-bold text-xl">{% block header_title %}Hola, {{ user.first_name|default:user.username }}{% endblock %}</h2>
+                <p class="text-slate-400 text-xs">{% block header_eyebrow %}Resumen general{% endblock %}</p>
+                <h2 class="text-white font-semibold text-lg tracking-tight">{% block header_title %}Hola, {{ user.first_name|default:user.username }}{% endblock %}</h2>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{% url 'configuracion_editar' %}" title="Cambiar moneda de visualización" class="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white hover:border-fintech-cyan/50 transition-colors">
-                    <i class="fas fa-coins text-fintech-cyan text-sm"></i>
-                    <span class="font-semibold text-sm">{{ moneda_activa.codigo }}</span>
-                    <span class="text-slate-400 text-xs">{{ moneda_activa.simbolo }}</span>
+            <div class="flex items-center gap-2.5">
+                <a href="{% url 'configuracion_editar' %}" title="Cambiar moneda de visualización" class="flex items-center gap-2 h-9 px-3 rounded-lg bg-[#111622] border border-white/[0.08] text-slate-300 hover:text-white hover:border-white/[0.16] text-xs font-medium">
+                    <i class="fas fa-coins text-slate-400 text-xs"></i>
+                    <span>{{ moneda_activa.codigo }}</span>
+                    <span class="text-slate-500">{{ moneda_activa.simbolo }}</span>
                 </a>
-                <button type="button" onclick="abrirAsistenteVoz()" class="w-11 h-11 rounded-xl bg-fintech-card border border-fintech-border flex items-center justify-center text-fintech-emeraldLight hover:text-white hover:border-fintech-emerald/50 transition-colors" title="Comando de voz" aria-label="Comando de voz">
-                    <i class="fas fa-microphone text-lg"></i>
+                <button type="button" onclick="abrirAsistenteVoz()" class="w-9 h-9 rounded-lg bg-[#111622] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white hover:border-white/[0.16]" title="Comando de voz" aria-label="Comando de voz">
+                    <i class="fas fa-microphone text-sm"></i>
                 </button>
-                <button type="button" data-privacy-toggle class="w-11 h-11 rounded-xl bg-fintech-card border border-fintech-border flex items-center justify-center text-slate-300 hover:text-white hover:border-slate-500 transition-colors" title="Ocultar/mostrar saldos" aria-label="Alternar modo privacidad">
-                    <i class="fas fa-eye text-lg" data-privacy-icon></i>
+                <button type="button" data-privacy-toggle class="w-9 h-9 rounded-lg bg-[#111622] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white hover:border-white/[0.16]" title="Ocultar/mostrar saldos" aria-label="Alternar modo privacidad">
+                    <i class="fas fa-eye text-sm" data-privacy-icon></i>
                 </button>
-                <div class="relative">
-                    <button type="button" onclick="abrirNotificaciones()" class="relative w-11 h-11 rounded-xl bg-fintech-card border border-fintech-border flex items-center justify-center text-slate-300 hover:text-white hover:border-fintech-cyan/50 transition-colors" title="Notificaciones" aria-label="Ver notificaciones">
-                        <i class="fas fa-bell text-lg"></i>
-                        {% if notificaciones_count > 0 %}
-                        <span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 bg-fintech-rose text-white text-[11px] font-extrabold rounded-full flex items-center justify-center shadow-lg shadow-fintech-rose/50 animate-pulse">
-                            {{ notificaciones_count }}
-                        </span>
-                        {% endif %}
-                    </button>
-                </div>
-                <a href="{% url 'perfil' %}" title="Mi perfil">
-                    {% include 'partials/avatar.html' with size='w-11 h-11' text='text-lg' %}
+                <button type="button" onclick="abrirNotificaciones()" class="relative w-9 h-9 rounded-lg bg-[#111622] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white hover:border-white/[0.16]" title="Notificaciones" aria-label="Ver notificaciones">
+                    <i class="fas fa-bell text-sm"></i>
+                    {% if notificaciones_count > 0 %}
+                    <span class="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                        {{ notificaciones_count }}
+                    </span>
+                    {% endif %}
+                </button>
+                <a href="{% url 'perfil' %}" title="Mi perfil" class="shrink-0">
+                    {% include 'partials/avatar.html' with size='w-9 h-9' text='text-sm' %}
                 </a>
-                <button type="button" onclick="finanzasQuickAdd()" class="flex items-center gap-2 px-5 h-11 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white font-semibold hover:scale-[1.03] active:scale-[0.98] transition-all glow-emerald shadow-lg shadow-fintech-emerald/20">
-                    <i class="fas fa-plus"></i>
+                <button type="button" onclick="finanzasQuickAdd()" class="flex items-center gap-2 px-4 h-9 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-medium border border-white/[0.08]">
+                    <i class="fas fa-plus text-xs"></i>
                     <span>Registrar</span>
                 </button>
             </div>
@@ -344,37 +342,37 @@
         </main>
     </div>
 
-    <!-- ===================== MOBILE BOTTOM NAV (5 SLOTS PERFECTAMENTE CENTRADOS) ===================== -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-strong border-t border-fintech-border shadow-2xl pb-[env(safe-area-inset-bottom)]">
+    <!-- ===================== MOBILE BOTTOM NAV (5 SLOTS CENTRADOS) ===================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#111622] border-t border-white/[0.08] pb-[env(safe-area-inset-bottom)]">
         <div class="grid grid-cols-5 items-center h-16 max-w-md mx-auto px-2">
             <!-- 1. Inicio -->
-            <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center py-1 transition-transform active:scale-90 {% if url_name == 'dashboard' %}text-fintech-emeraldLight font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <i class="fas fa-home text-lg"></i>
+            <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center py-1 {% if url_name == 'dashboard' %}text-[#3B82F6] font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
+                <i class="fas fa-home text-base"></i>
                 <span class="text-[10px] mt-0.5 tracking-tight">Inicio</span>
             </a>
 
             <!-- 2. Gastos -->
-            <a href="{% url 'gastos_fijos_lista' %}" class="flex flex-col items-center justify-center py-1 transition-transform active:scale-90 {% if url_name == 'gastos_fijos_lista' %}text-fintech-emeraldLight font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <i class="fas fa-receipt text-lg"></i>
+            <a href="{% url 'gastos_fijos_lista' %}" class="flex flex-col items-center justify-center py-1 {% if url_name == 'gastos_fijos_lista' %}text-[#3B82F6] font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
+                <i class="fas fa-receipt text-base"></i>
                 <span class="text-[10px] mt-0.5 tracking-tight">Gastos</span>
             </a>
 
-            <!-- 3. Botón Central [+] Flotante -->
+            <!-- 3. Botón Central [+] -->
             <div class="flex items-center justify-center">
-                <button type="button" onclick="finanzasQuickAdd()" aria-label="Menú de registro rápido" class="relative -top-3 w-13 h-13 w-12 h-12 rounded-full bg-gradient-to-tr from-fintech-emerald via-emerald-400 to-fintech-cyan text-white shadow-lg shadow-fintech-emerald/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all glow-emerald border-2 border-slate-900">
-                    <i class="fas fa-plus text-xl"></i>
+                <button type="button" onclick="finanzasQuickAdd()" aria-label="Menú de registro rápido" class="w-11 h-11 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center justify-center border border-white/10">
+                    <i class="fas fa-plus text-base"></i>
                 </button>
             </div>
 
             <!-- 4. Ahorros -->
-            <a href="{% url 'dashboard_ahorros' %}" class="flex flex-col items-center justify-center py-1 transition-transform active:scale-90 {% if url_name == 'dashboard_ahorros' or url_name == 'inversiones_detalle' %}text-fintech-emeraldLight font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <i class="fas fa-piggy-bank text-lg"></i>
+            <a href="{% url 'dashboard_ahorros' %}" class="flex flex-col items-center justify-center py-1 {% if url_name == 'dashboard_ahorros' or url_name == 'inversiones_detalle' %}text-[#3B82F6] font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
+                <i class="fas fa-piggy-bank text-base"></i>
                 <span class="text-[10px] mt-0.5 tracking-tight">Ahorros</span>
             </a>
 
             <!-- 5. Menú Más -->
-            <button type="button" onclick="abrirMenuMas()" aria-label="Más opciones" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 transition-transform active:scale-90">
-                <i class="fas fa-bars text-lg"></i>
+            <button type="button" onclick="abrirMenuMas()" aria-label="Más opciones" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200">
+                <i class="fas fa-bars text-base"></i>
                 <span class="text-[10px] mt-0.5 tracking-tight">Más</span>
             </button>
         </div>

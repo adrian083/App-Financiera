@@ -7,15 +7,15 @@
 
 {% block content %}
 <!-- ===================== SUBHEADER / TABS ===================== -->
-<div class="mb-6 flex flex-wrap gap-1 p-1 rounded-2xl bg-fintech-card border border-fintech-border w-full sm:w-auto sm:inline-flex">
-    <a href="{% url 'configuracion_editar' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
-        <i class="fas fa-user text-xs"></i> Perfil
+<div class="mb-6 flex flex-wrap gap-1 p-1 rounded-lg bg-[#111622] border border-white/[0.08] w-full sm:w-auto sm:inline-flex">
+    <a href="{% url 'configuracion_editar' %}" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white">
+        <i class="fas fa-user text-[11px]"></i> Perfil
     </a>
-    <a href="{% url 'categorias_lista' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
-        <i class="fas fa-tags text-xs"></i> Categorías
+    <a href="{% url 'categorias_lista' %}" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white">
+        <i class="fas fa-tags text-[11px]"></i> Categorías
     </a>
-    <a href="{% url 'gastos_fijos_lista' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-fintech-emerald/15 text-fintech-emeraldLight border border-fintech-emerald/30 shadow-sm">
-        <i class="fas fa-receipt text-xs"></i> Gastos Fijos & Variables
+    <a href="{% url 'gastos_fijos_lista' %}" class="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium bg-white/[0.07] text-white border border-white/[0.08]">
+        <i class="fas fa-receipt text-[11px] text-[#3B82F6]"></i> Gastos Fijos & Variables
     </a>
 </div>
 
@@ -285,7 +285,7 @@
                         <label class="block text-xs font-semibold text-slate-300 mb-1">Subcategoría (opcional)</label>
                         {{ form_gasto.subcategoria }}
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-fintech-rose text-white font-semibold text-sm hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-fintech-rose/20">
+                    <button type="submit" class="w-full fin-btn-primary py-2.5 text-sm">
                         Registrar Gasto en Ciclo
                     </button>
                 </form>
@@ -328,7 +328,7 @@
                         {{ form.activa }}
                         <label for="{{ form.activa.id_for_label }}" class="text-xs font-medium text-slate-300">Activa (copiar a cada ciclo)</label>
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-semibold text-sm hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-purple-500/20">
+                    <button type="submit" class="w-full fin-btn-primary py-2.5 text-sm">
                         Guardar Plantilla Fija
                     </button>
                 </form>
@@ -421,14 +421,14 @@
         const info = document.getElementById('tab-counter-info');
 
         if (tab === 'ciclo') {
-            btnCiclo.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-fintech-cyan text-slate-950 transition-all shadow-md shadow-fintech-cyan/20';
-            btnPlantillas.className = 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white glass transition-all';
+            btnCiclo.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white border border-[#2563EB]';
+            btnPlantillas.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white bg-[#171E2E] border border-white/[0.08]';
             contentCiclo.classList.remove('hidden');
             contentPlantillas.classList.add('hidden');
             if (info) info.textContent = 'Mostrando gastos de este ciclo';
         } else {
-            btnPlantillas.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-purple-500 text-white transition-all shadow-md shadow-purple-500/20';
-            btnCiclo.className = 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white glass transition-all';
+            btnPlantillas.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white border border-[#2563EB]';
+            btnCiclo.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white bg-[#171E2E] border border-white/[0.08]';
             contentPlantillas.classList.remove('hidden');
             contentCiclo.classList.add('hidden');
             if (info) info.textContent = 'Mostrando plantillas fijas recurrentes';
@@ -443,13 +443,13 @@
         const containerFijo = document.getElementById('form-container-fijo');
 
         if (tipo === 'normal') {
-            btnNormal.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-fintech-rose text-white transition-all shadow-sm';
-            btnFijo.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+            btnNormal.className = 'flex-1 py-1.5 rounded-md text-xs font-semibold bg-[#2563EB] text-white';
+            btnFijo.className = 'flex-1 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white';
             containerNormal.classList.remove('hidden');
             containerFijo.classList.add('hidden');
         } else {
-            btnFijo.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-purple-500 text-white transition-all shadow-sm';
-            btnNormal.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+            btnFijo.className = 'flex-1 py-1.5 rounded-md text-xs font-semibold bg-[#2563EB] text-white';
+            btnNormal.className = 'flex-1 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white';
             containerFijo.classList.remove('hidden');
             containerNormal.classList.add('hidden');
         }

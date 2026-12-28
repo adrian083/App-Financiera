@@ -1,45 +1,45 @@
 {% comment %}
 Sidebar navigation links. Expects `url_name` = request.resolver_match.url_name.
 {% endcomment %}
-{% with active="relative flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-fintech-emerald/15 to-fintech-cyan/10 text-fintech-emeraldLight border border-fintech-emerald/30 font-semibold transition-all shadow-lg shadow-fintech-emerald/10 before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-6 before:w-1 before:rounded-full before:bg-fintech-emeraldLight" idle="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-fintech-bg/70 border border-transparent hover:border-fintech-border font-medium transition-all hover:translate-x-1" %}
+{% with active="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-white/[0.06] text-white border border-white/[0.08] font-medium text-sm" idle="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.03] border border-transparent font-medium text-sm" %}
 <a href="{% url 'dashboard' %}" class="{% if url_name == 'dashboard' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-home w-5 text-center text-lg"></i>
+    <i class="fas fa-home w-4 text-center text-sm {% if url_name == 'dashboard' %}text-[#3B82F6]{% endif %}"></i>
     <span>Dashboard</span>
 </a>
 <a href="{% url 'gastos_fijos_lista' %}" class="{% if url_name == 'gastos_fijos_lista' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-calendar-alt w-5 text-center text-lg"></i>
-    <span>Gastos Fijos</span>
+    <i class="fas fa-receipt w-4 text-center text-sm {% if url_name == 'gastos_fijos_lista' %}text-[#3B82F6]{% endif %}"></i>
+    <span>Gastos</span>
 </a>
 <a href="{% url 'calendario' %}" class="{% if url_name == 'calendario' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-calendar w-5 text-center text-lg"></i>
+    <i class="fas fa-calendar w-4 text-center text-sm {% if url_name == 'calendario' %}text-[#3B82F6]{% endif %}"></i>
     <span>Calendario</span>
 </a>
 <a href="{% url 'categorias_lista' %}" class="{% if url_name == 'categorias_lista' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-tags w-5 text-center text-lg"></i>
+    <i class="fas fa-tags w-4 text-center text-sm {% if url_name == 'categorias_lista' %}text-[#3B82F6]{% endif %}"></i>
     <span>Categorías</span>
 </a>
 <a href="{% url 'dashboard_ahorros' %}" class="{% if url_name == 'dashboard_ahorros' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-piggy-bank w-5 text-center text-lg"></i>
+    <i class="fas fa-piggy-bank w-4 text-center text-sm {% if url_name == 'dashboard_ahorros' %}text-[#3B82F6]{% endif %}"></i>
     <span>Ahorros</span>
 </a>
 <a href="{% url 'inversiones_detalle' %}" class="{% if url_name == 'inversiones_detalle' or url_name == 'crear_inversion' or url_name == 'editar_inversion' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-chart-pie w-5 text-center text-lg"></i>
+    <i class="fas fa-chart-pie w-4 text-center text-sm {% if url_name == 'inversiones_detalle' or url_name == 'crear_inversion' or url_name == 'editar_inversion' %}text-[#3B82F6]{% endif %}"></i>
     <span>Inversiones</span>
 </a>
 <a href="{% url 'historico_meses' %}" class="{% if url_name == 'historico_meses' or url_name == 'detalle_ciclo' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-chart-line w-5 text-center text-lg"></i>
+    <i class="fas fa-chart-line w-4 text-center text-sm {% if url_name == 'historico_meses' or url_name == 'detalle_ciclo' %}text-[#3B82F6]{% endif %}"></i>
     <span>Histórico</span>
 </a>
 <a href="{% url 'configuracion_editar' %}" class="{% if url_name == 'configuracion_editar' or url_name == 'configuracion_inicial' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-cog w-5 text-center text-lg"></i>
+    <i class="fas fa-cog w-4 text-center text-sm {% if url_name == 'configuracion_editar' or url_name == 'configuracion_inicial' %}text-[#3B82F6]{% endif %}"></i>
     <span>Configuración</span>
 </a>
 <a href="{% url 'personalizar_widgets' %}" class="{% if url_name == 'personalizar_widgets' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-th-large w-5 text-center text-lg"></i>
+    <i class="fas fa-th-large w-4 text-center text-sm {% if url_name == 'personalizar_widgets' %}text-[#3B82F6]{% endif %}"></i>
     <span>Widgets</span>
 </a>
 <a href="{% url 'backup_gestion' %}" class="{% if url_name == 'backup_gestion' or url_name == 'backup_descargar' or url_name == 'backup_restaurar' %}{{ active }}{% else %}{{ idle }}{% endif %}">
-    <i class="fas fa-database w-5 text-center text-lg"></i>
+    <i class="fas fa-database w-4 text-center text-sm {% if url_name == 'backup_gestion' or url_name == 'backup_descargar' or url_name == 'backup_restaurar' %}text-[#3B82F6]{% endif %}"></i>
     <span>Backup</span>
 </a>
 {% endwith %}

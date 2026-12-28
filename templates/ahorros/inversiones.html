@@ -8,20 +8,20 @@
 {% block content %}
 <!-- ===================== NAVIGATION TABS ===================== -->
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-    <div class="flex items-center gap-1 p-1 rounded-2xl bg-fintech-card border border-fintech-border overflow-x-auto scrollbar-hide">
-        <a href="{% url 'dashboard_ahorros' %}" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
-            <i class="fas fa-home mr-1.5 text-xs"></i> Dashboard
+    <div class="flex items-center gap-1 p-1 rounded-lg bg-[#111622] border border-white/[0.08] overflow-x-auto scrollbar-hide">
+        <a href="{% url 'dashboard_ahorros' %}" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white">
+            <i class="fas fa-home mr-1.5 text-[11px]"></i> Dashboard
         </a>
-        <a href="{% url 'metas_ahorro' %}" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
-            <i class="fas fa-bullseye mr-1.5 text-xs"></i> Metas
+        <a href="{% url 'metas_ahorro' %}" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white">
+            <i class="fas fa-bullseye mr-1.5 text-[11px]"></i> Metas
         </a>
-        <a href="{% url 'inversiones_detalle' %}" class="px-4 py-2 rounded-xl text-sm font-semibold bg-fintech-emerald/15 text-fintech-emeraldLight border border-fintech-emerald/30 shadow-sm">
-            <i class="fas fa-chart-line mr-1.5 text-xs"></i> Inversiones
+        <a href="{% url 'inversiones_detalle' %}" class="px-3.5 py-1.5 rounded-md text-xs font-medium bg-white/[0.07] text-white border border-white/[0.08]">
+            <i class="fas fa-chart-line mr-1.5 text-[11px] text-[#3B82F6]"></i> Inversiones
         </a>
     </div>
     <div>
-        <button type="button" onclick="openModal('modal-crear-inversion')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white font-semibold hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-fintech-emerald/20">
-            <i class="fas fa-plus text-sm"></i>
+        <button type="button" onclick="openModal('modal-crear-inversion')" class="fin-btn-primary flex items-center gap-2 px-4 py-2 text-xs">
+            <i class="fas fa-plus"></i>
             <span>Nueva Inversión</span>
         </button>
     </div>
@@ -296,7 +296,7 @@
             </div>
             <div class="flex gap-2 pt-2">
                 <button type="button" onclick="closeModal('modal-crear-inversion')" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-sm font-semibold">Cancelar</button>
-                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white font-semibold text-sm hover:opacity-90">Registrar Inversión</button>
+                <button type="submit" class="flex-1 fin-btn-primary py-2.5 text-xs">Registrar Inversión</button>
             </div>
         </form>
     </div>

@@ -134,11 +134,69 @@
             </div>
         </div>
 
-        <button type="submit" class="w-full bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white py-3.5 rounded-xl font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-fintech-emerald/25">
+        <button type="submit" class="w-full fin-btn-primary py-3 text-sm">
             Guardar cambios
         </button>
     </form>
+
+    <!-- ===================== DANGER ZONE: LIMPIAR DATOS DEL PERFIL ===================== -->
+    <div class="mt-8 fin-card border-red-500/25 p-6 lg:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h3 class="text-white font-semibold text-base flex items-center gap-2">
+                    <i class="fas fa-triangle-exclamation text-red-400 text-sm"></i>
+                    <span>Reiniciar datos financieros</span>
+                </h3>
+                <p class="text-slate-400 text-xs mt-1 leading-relaxed">
+                    Elimina todos tus movimientos, ciclos, categorías, gastos fijos, metas e inversiones. Tu usuario y contraseña se conservan para empezar desde cero.
+                </p>
+            </div>
+            <button type="button" onclick="document.getElementById('modal-limpiar-datos').classList.remove('hidden')"
+                class="fin-btn-danger px-4 py-2.5 text-xs whitespace-nowrap shrink-0">
+                Borrar toda la data
+            </button>
+        </div>
+    </div>
     {% endwith %}
+</div>
+{% endblock %}
+
+{% block modals %}
+<div id="modal-limpiar-datos" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/70" onclick="document.getElementById('modal-limpiar-datos').classList.add('hidden')"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+        <div class="w-full max-w-md fin-card border-red-500/30 p-6 shadow-xl animate-scale-in">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/[0.08]">
+                <h3 class="text-white font-semibold text-base flex items-center gap-2">
+                    <i class="fas fa-trash-alt text-red-400 text-sm"></i>
+                    <span>Confirmar borrado total</span>
+                </h3>
+                <button type="button" onclick="document.getElementById('modal-limpiar-datos').classList.add('hidden')" class="text-slate-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Esta acción eliminará permanentemente toda tu información financiera asociada a <strong class="text-white">@{{ user.username }}</strong>. No se puede deshacer.
+            </p>
+            <form method="post" action="{% url 'limpiar_datos_perfil' %}" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="form-label">Escribe BORRAR para confirmar</label>
+                    <input type="text" name="confirmacion" placeholder="BORRAR" required class="form-input">
+                </div>
+                {% if user.has_usable_password %}
+                <div>
+                    <label class="form-label">Tu contraseña actual</label>
+                    <input type="password" name="password" placeholder="Ingresa tu contraseña" required class="form-input">
+                </div>
+                {% endif %}
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="document.getElementById('modal-limpiar-datos').classList.add('hidden')" class="flex-1 fin-btn-secondary py-2.5 text-xs">Cancelar</button>
+                    <button type="submit" class="flex-1 fin-btn-danger py-2.5 text-xs">Eliminar toda la data</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 {% endblock %}
 

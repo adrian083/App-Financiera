@@ -10,41 +10,36 @@
     <!-- Header con acciones -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl lg:text-3xl font-bold text-white tracking-tight flex items-center gap-3">
-                <span class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-fintech-cyan/20 to-fintech-emerald/20 border border-fintech-cyan/40 flex items-center justify-center text-fintech-cyan text-lg">
-                    <i class="fas fa-chart-line"></i>
-                </span>
-                <span>Histórico y Reportes</span>
-            </h1>
-            <p class="text-slate-400 text-sm mt-1">Filtra tus movimientos por cualquier rango temporal y descarga reportes en PDF.</p>
+            <h1 class="text-xl lg:text-2xl font-semibold text-white tracking-tight">Histórico y Reportes</h1>
+            <p class="text-slate-400 text-xs mt-1">Filtra tus movimientos por rango temporal y exporta estados en PDF.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
             <a href="{% url 'historico_pdf' %}?periodo={{ periodo }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}&tipo={{ tipo_filtro }}&categoria={{ categoria_id }}&q={{ query_search }}" 
-               class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white font-semibold hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-fintech-emerald/20">
-                <i class="fas fa-file-pdf text-base"></i>
+               class="fin-btn-primary flex items-center gap-2 px-4 py-2 text-xs">
+                <i class="fas fa-file-pdf"></i>
                 <span>Descargar PDF</span>
             </a>
         </div>
     </div>
 
     <!-- Barra de Períodos Rápidos -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide text-sm">
-        <a href="?periodo=hoy" class="px-3.5 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all {% if periodo == 'hoy' %}bg-fintech-cyan text-slate-950 shadow-md shadow-fintech-cyan/30{% else %}glass text-slate-300 hover:text-white hover:border-fintech-cyan/40{% endif %}">
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide text-xs">
+        <a href="?periodo=hoy" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap border {% if periodo == 'hoy' %}bg-[#2563EB] text-white border-[#2563EB]{% else %}bg-[#111622] text-slate-300 border-white/[0.08] hover:text-white hover:border-white/[0.16]{% endif %}">
             Hoy
         </a>
-        <a href="?periodo=semana" class="px-3.5 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all {% if periodo == 'semana' %}bg-fintech-cyan text-slate-950 shadow-md shadow-fintech-cyan/30{% else %}glass text-slate-300 hover:text-white hover:border-fintech-cyan/40{% endif %}">
+        <a href="?periodo=semana" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap border {% if periodo == 'semana' %}bg-[#2563EB] text-white border-[#2563EB]{% else %}bg-[#111622] text-slate-300 border-white/[0.08] hover:text-white hover:border-white/[0.16]{% endif %}">
             Esta Semana
         </a>
-        <a href="?periodo=mes" class="px-3.5 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all {% if periodo == 'mes' %}bg-fintech-cyan text-slate-950 shadow-md shadow-fintech-cyan/30{% else %}glass text-slate-300 hover:text-white hover:border-fintech-cyan/40{% endif %}">
+        <a href="?periodo=mes" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap border {% if periodo == 'mes' %}bg-[#2563EB] text-white border-[#2563EB]{% else %}bg-[#111622] text-slate-300 border-white/[0.08] hover:text-white hover:border-white/[0.16]{% endif %}">
             Este Mes
         </a>
-        <a href="?periodo=trimestre" class="px-3.5 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all {% if periodo == 'trimestre' %}bg-fintech-cyan text-slate-950 shadow-md shadow-fintech-cyan/30{% else %}glass text-slate-300 hover:text-white hover:border-fintech-cyan/40{% endif %}">
+        <a href="?periodo=trimestre" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap border {% if periodo == 'trimestre' %}bg-[#2563EB] text-white border-[#2563EB]{% else %}bg-[#111622] text-slate-300 border-white/[0.08] hover:text-white hover:border-white/[0.16]{% endif %}">
             Último Trimestre
         </a>
-        <a href="?periodo=anio" class="px-3.5 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all {% if periodo == 'anio' %}bg-fintech-cyan text-slate-950 shadow-md shadow-fintech-cyan/30{% else %}glass text-slate-300 hover:text-white hover:border-fintech-cyan/40{% endif %}">
+        <a href="?periodo=anio" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap border {% if periodo == 'anio' %}bg-[#2563EB] text-white border-[#2563EB]{% else %}bg-[#111622] text-slate-300 border-white/[0.08] hover:text-white hover:border-white/[0.16]{% endif %}">
             Este Año
         </a>
-        <a href="?periodo=todos" class="px-3.5 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all {% if periodo == 'todos' %}bg-fintech-cyan text-slate-950 shadow-md shadow-fintech-cyan/30{% else %}glass text-slate-300 hover:text-white hover:border-fintech-cyan/40{% endif %}">
+        <a href="?periodo=todos" class="px-3 py-1.5 rounded-lg font-medium whitespace-nowrap border {% if periodo == 'todos' %}bg-[#2563EB] text-white border-[#2563EB]{% else %}bg-[#111622] text-slate-300 border-white/[0.08] hover:text-white hover:border-white/[0.16]{% endif %}">
             Todo el Histórico
         </a>
     </div>
@@ -86,11 +81,11 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <button type="submit" class="flex-1 h-10 rounded-xl bg-fintech-cyan text-slate-950 font-semibold text-sm hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-md shadow-fintech-cyan/20">
-                    <i class="fas fa-filter text-xs"></i>
+                <button type="submit" class="flex-1 h-10 fin-btn-primary text-xs flex items-center justify-center gap-2">
+                    <i class="fas fa-filter text-[11px]"></i>
                     <span>Filtrar</span>
                 </button>
-                <a href="{% url 'historico_meses' %}" title="Limpiar filtros" class="w-10 h-10 rounded-xl bg-fintech-card border border-fintech-border text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+                <a href="{% url 'historico_meses' %}" title="Limpiar filtros" class="w-10 h-10 fin-btn-secondary flex items-center justify-center text-slate-400 hover:text-white">
                     <i class="fas fa-undo text-xs"></i>
                 </a>
             </div>
