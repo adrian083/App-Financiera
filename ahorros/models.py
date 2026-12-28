@@ -135,6 +135,10 @@ class Inversion(models.Model):
         verbose_name='Rendimiento esperado (% anual)',
     )
     monto_inicial = models.DecimalField(max_digits=14, decimal_places=0)
+    valor_actual = models.DecimalField(
+        max_digits=14, decimal_places=0, null=True, blank=True,
+        verbose_name='Valor actual estimado',
+    )
     monto_final = models.DecimalField(
         max_digits=14, decimal_places=0, null=True, blank=True,
     )
@@ -169,17 +173,48 @@ class Inversion(models.Model):
         )
 
     @property
-    def resultado(self):
+    def valor_vigente(self):
+        """Retorna el valor vigente según el estado de la inversión."""
+        if not self.esta_abierta and self.monto_final is not None:
+            return self.monto_final
+        if self.valor_actual is not None:
+            return self.valor_actual
+        return self.monto_inicial
+
+    @property
+    def ganancia_no_realizada(self):
+        """Para inversiones abiertas: diferencia entre valor actual y capital inicial."""
+        if not self.esta_abierta or self.valor_actual is None:
+            return Decimal('0')
+        return self.valor_actual - self.monto_inicial
+
+    @property
+    def ganancia_realizada(self):
+        """Para inversiones cerradas: diferencia entre monto final y capital inicial."""
         if self.monto_final is None:
-            return None
+            return Decimal('0')
         return self.monto_final - self.monto_inicial
 
     @property
+    def resultado(self):
+        if self.esta_abierta:
+            if self.valor_actual is not None:
+                return self.valor_actual - self.monto_inicial
+            return Decimal('0')
+        if self.monto_final is not None:
+            return self.monto_final - self.monto_inicial
+        return None
+
+    @property
     def roi(self):
-        """Retorno sobre la inversión en porcentaje (cerradas)."""
-        if self.monto_final is None or self.monto_inicial == 0:
+        """Retorno en %: si cerrada usa monto_final, si abierta usa valor_actual si existe."""
+        if self.monto_inicial == 0:
             return None
-        return (self.monto_final - self.monto_inicial) / self.monto_inicial * 100
+        if not self.esta_abierta and self.monto_final is not None:
+            return round(((self.monto_final - self.monto_inicial) / self.monto_inicial) * 100, 1)
+        if self.valor_actual is not None:
+            return round(((self.valor_actual - self.monto_inicial) / self.monto_inicial) * 100, 1)
+        return Decimal('0')
 
     @property
     def rendimiento_proyectado(self):
@@ -213,7 +248,7 @@ class Inversion(models.Model):
             key = inv.get_tipo_activo_display()
             if key not in agrupado:
                 agrupado[key] = {'total': Decimal('0'), 'color': meta['color'], 'icono': meta['icono']}
-            agrupado[key]['total'] += inv.monto_inicial
+            agrupado[key]['total'] += inv.valor_vigente
         return [
             {'nombre': k, 'total': v['total'], 'color': v['color'], 'icono': v['icono']}
             for k, v in sorted(agrupado.items(), key=lambda x: -x[1]['total'])
@@ -247,6 +282,33 @@ class Inversion(models.Model):
     @classmethod
     def capital_invertido(cls, usuario):
         return cls.monto_congelado(usuario)
+
+    @classmethod
+    def valor_total_portafolio(cls, usuario):
+        """Valor actual o final vigente de todas las inversiones abiertas."""
+        abiertas = cls.objects.filter(
+            usuario=usuario,
+            estado__in=[cls.ACTIVA, cls.EN_CURSO, cls.VENCIDA_PENDIENTE],
+        )
+        return sum([inv.valor_vigente for inv in abiertas], Decimal('0'))
+
+    @classmethod
+    def total_ganancias_latentes(cls, usuario):
+        """Suma de ganancias no realizadas de inversiones abiertas."""
+        abiertas = cls.objects.filter(
+            usuario=usuario,
+            estado__in=[cls.ACTIVA, cls.EN_CURSO, cls.VENCIDA_PENDIENTE],
+        )
+        return sum([max(inv.ganancia_no_realizada, Decimal('0')) for inv in abiertas], Decimal('0'))
+
+    @classmethod
+    def total_perdidas_latentes(cls, usuario):
+        """Suma de pérdidas no realizadas de inversiones abiertas."""
+        abiertas = cls.objects.filter(
+            usuario=usuario,
+            estado__in=[cls.ACTIVA, cls.EN_CURSO, cls.VENCIDA_PENDIENTE],
+        )
+        return sum([abs(min(inv.ganancia_no_realizada, Decimal('0'))) for inv in abiertas], Decimal('0'))
 
 
 class MetaAhorro(models.Model):

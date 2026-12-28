@@ -22,6 +22,10 @@ Sidebar navigation links. Expects `url_name` = request.resolver_match.url_name.
     <i class="fas fa-piggy-bank w-5 text-center text-lg"></i>
     <span>Ahorros</span>
 </a>
+<a href="{% url 'inversiones_detalle' %}" class="{% if url_name == 'inversiones_detalle' or url_name == 'crear_inversion' or url_name == 'editar_inversion' %}{{ active }}{% else %}{{ idle }}{% endif %}">
+    <i class="fas fa-chart-pie w-5 text-center text-lg"></i>
+    <span>Inversiones</span>
+</a>
 <a href="{% url 'historico_meses' %}" class="{% if url_name == 'historico_meses' or url_name == 'detalle_ciclo' %}{{ active }}{% else %}{{ idle }}{% endif %}">
     <i class="fas fa-chart-line w-5 text-center text-lg"></i>
     <span>Histórico</span>

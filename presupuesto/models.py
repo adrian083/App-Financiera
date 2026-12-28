@@ -143,6 +143,27 @@ class Categoria(models.Model):
         return self.nombre
 
 
+class Subcategoria(models.Model):
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='subcategorias',
+    )
+    categoria = models.ForeignKey(
+        Categoria, on_delete=models.CASCADE, related_name='subcategorias',
+    )
+    nombre = models.CharField(max_length=80)
+    activa = models.BooleanField(default=True)
+    orden = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['orden', 'nombre']
+        verbose_name = 'Subcategoría'
+        verbose_name_plural = 'Subcategorías'
+        unique_together = [['categoria', 'nombre']]
+
+    def __str__(self):
+        return f'{self.categoria.nombre} - {self.nombre}'
+
+
 class CicloMensual(models.Model):
     ACTIVO = 'activo'
     CERRADO = 'cerrado'
@@ -256,6 +277,10 @@ class GastoFijoPlantilla(models.Model):
     categoria = models.ForeignKey(
         Categoria, on_delete=models.PROTECT, related_name='gastos_fijos',
     )
+    subcategoria = models.ForeignKey(
+        Subcategoria, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='gastos_fijos',
+    )
     frecuencia = models.CharField(
         max_length=12, choices=FRECUENCIAS, default=MENSUAL,
         verbose_name='Frecuencia de repetición',
@@ -337,6 +362,10 @@ class Movimiento(models.Model):
         Categoria, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='movimientos',
     )
+    subcategoria = models.ForeignKey(
+        Subcategoria, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='movimientos',
+    )
     es_gasto_fijo = models.BooleanField(default=False)
     pagado = models.BooleanField(default=True, verbose_name='Pagado')
     fecha_vencimiento = models.DateField(
@@ -355,3 +384,20 @@ class Movimiento(models.Model):
 
     def __str__(self):
         return f'{self.get_tipo_display()}: {self.descripcion}'
+
+
+class NotificacionLeida(models.Model):
+    """Registra las notificaciones que el usuario ha marcado como leídas o descartadas."""
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='notificaciones_leidas',
+    )
+    clave = models.CharField(max_length=150, db_index=True)
+    fecha_leida = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = 'Notificación leída'
+        verbose_name_plural = 'Notificaciones leídas'
+        unique_together = [['usuario', 'clave']]
+
+    def __str__(self):
+        return f'{self.usuario.username} - {self.clave}'

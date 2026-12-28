@@ -69,7 +69,9 @@ def retirar_view(request):
 @login_required
 @require_POST
 def crear_inversion_view(request):
+    from ahorros.forms import InversionForm
     form = InversionForm(request.POST)
+    next_url = request.POST.get('next', 'dashboard_ahorros')
     if form.is_valid():
         try:
             crear_inversion(
@@ -77,16 +79,58 @@ def crear_inversion_view(request):
                 form.cleaned_data['nombre'],
                 form.cleaned_data['monto'],
                 form.cleaned_data['fecha_vencimiento'],
-                form.cleaned_data.get('notas', ''),
+                notas=form.cleaned_data.get('notas', ''),
+                tipo_activo=form.cleaned_data.get('tipo_activo'),
+                rendimiento_esperado=form.cleaned_data.get('rendimiento_esperado'),
             )
-            messages.success(request, 'Inversión creada.')
+            messages.success(request, 'Inversión registrada exitosamente.')
         except ValueError as e:
             messages.error(request, str(e))
     else:
         for field, errors in form.errors.items():
             for error in errors:
                 messages.error(request, f'{field}: {error}')
-    return redirect('dashboard_ahorros')
+    return redirect(next_url)
+
+
+@login_required
+@require_POST
+def editar_inversion_view(request, pk):
+    from ahorros.forms import EditarInversionForm
+    inversion = get_object_or_404(Inversion, pk=pk, usuario=request.user)
+    form = EditarInversionForm(request.POST)
+    next_url = request.POST.get('next', 'inversiones_detalle')
+    if form.is_valid():
+        inversion.nombre = form.cleaned_data['nombre']
+        inversion.tipo_activo = form.cleaned_data['tipo_activo']
+        inversion.fecha_vencimiento = form.cleaned_data['fecha_vencimiento']
+        inversion.notas = form.cleaned_data.get('notas', '')
+        inversion.rendimiento_esperado = form.cleaned_data.get('rendimiento_esperado')
+        valor_actual = form.cleaned_data.get('valor_actual')
+        if valor_actual is not None:
+            inversion.valor_actual = valor_actual
+        inversion.save()
+        messages.success(request, f'Inversión "{inversion.nombre}" actualizada.')
+    else:
+        for field, errors in form.errors.items():
+            for error in errors:
+                messages.error(request, f'{field}: {error}')
+    return redirect(next_url)
+
+
+@login_required
+@require_POST
+def eliminar_inversion_view(request, pk):
+    inversion = get_object_or_404(Inversion, pk=pk, usuario=request.user)
+    next_url = request.POST.get('next', 'inversiones_detalle')
+    # Si estaba abierta, reintegrar el capital al fondo de ahorros
+    if inversion.esta_abierta:
+        fondo = FondoAhorro.obtener(request.user)
+        fondo.saldo_disponible += inversion.monto_inicial
+        fondo.save()
+    inversion.delete()
+    messages.success(request, 'Inversión eliminada y capital reintegrado a ahorros.')
+    return redirect(next_url)
 
 
 @login_required
@@ -194,25 +238,45 @@ def eliminar_meta(request, meta_id):
 @login_required
 def inversiones_detalle(request):
     user = request.user
+    fondo = FondoAhorro.obtener(user)
     inversiones = Inversion.objects.filter(usuario=user)
     distribucion = Inversion.distribucion_portafolio(user)
     monto_congelado = Inversion.monto_congelado(user)
+    valor_total = Inversion.valor_total_portafolio(user)
     total_ganancias = Inversion.total_ganancias(user)
     total_perdidas = Inversion.total_perdidas(user)
+    ganancias_latentes = Inversion.total_ganancias_latentes(user)
+    perdidas_latentes = Inversion.total_perdidas_latentes(user)
     
-    # Calcular ROI
-    roi = round(((total_ganancias - total_perdidas) / monto_congelado * 100) if monto_congelado > 0 else 0, 1)
+    # Calcular ROI global
+    beneficio_neto = (total_ganancias - total_perdidas) + (ganancias_latentes - perdidas_latentes)
+    roi = round((beneficio_neto / monto_congelado * 100) if monto_congelado > 0 else 0, 1)
     
-    # Calcular porcentajes de distribución
+    # Calcular porcentajes de distribución de forma segura sobre diccionarios
     for item in distribucion:
-        item.porcentaje = round((item.total / monto_congelado * 100) if monto_congelado > 0 else 0, 1)
+        item['porcentaje'] = round((item['total'] / valor_total * 100) if valor_total > 0 else 0, 1)
     
+    import json
+    dist_labels = [item['nombre'] for item in distribucion]
+    dist_data = [int(item['total']) for item in distribucion]
+    dist_colors = [item['color'] for item in distribucion]
+
     context = {
+        'fondo': fondo,
         'inversiones': inversiones,
+        'inversiones_activas': inversiones.filter(estado__in=[Inversion.ACTIVA, Inversion.EN_CURSO, Inversion.VENCIDA_PENDIENTE]),
+        'inversiones_cerradas': inversiones.filter(estado__in=[Inversion.CERRADA_GANANCIA, Inversion.CERRADA_PERDIDA, Inversion.CERRADA_NEUTRAL]),
         'distribucion': distribucion,
         'monto_congelado': monto_congelado,
+        'valor_total_portafolio': valor_total,
         'total_ganancias': total_ganancias,
         'total_perdidas': total_perdidas,
+        'ganancias_latentes': ganancias_latentes,
+        'perdidas_latentes': perdidas_latentes,
         'roi': roi,
+        'form_inversion': InversionForm(),
+        'dist_labels_json': json.dumps(dist_labels),
+        'dist_data_json': json.dumps(dist_data),
+        'dist_colors_json': json.dumps(dist_colors),
     }
     return render(request, 'ahorros/inversiones.html', context)

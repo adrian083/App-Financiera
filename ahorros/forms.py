@@ -32,18 +32,81 @@ class InversionForm(forms.Form):
     nombre = forms.CharField(
         label='Nombre / descripción',
         max_length=200,
-        widget=forms.TextInput(attrs={'class': FORM_INPUT}),
+        widget=forms.TextInput(attrs={'class': FORM_INPUT, 'placeholder': 'Ej. CDT Bancolombia, Acciones Ecopetrol'}),
+    )
+    tipo_activo = forms.ChoiceField(
+        label='Tipo de activo',
+        choices=[
+            ('acciones', 'Acciones'),
+            ('cripto', 'Criptomonedas'),
+            ('fondos', 'Fondos indexados'),
+            ('inmobiliario', 'Bienes raíces'),
+            ('renta_fija', 'Renta fija / CDT'),
+            ('otro', 'Otro'),
+        ],
+        widget=forms.Select(attrs={'class': FORM_INPUT}),
     )
     monto = MontoCOPField(
-        label='Monto a invertir',
-        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true'}),
+        label='Monto inicial a invertir',
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true', 'placeholder': '$ 0'}),
+    )
+    rendimiento_esperado = forms.DecimalField(
+        label='Rendimiento esperado (% anual)',
+        required=False,
+        max_digits=6,
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={'class': FORM_INPUT, 'placeholder': 'Ej. 12.5', 'step': '0.1'}),
+    )
+    fecha_vencimiento = forms.DateField(
+        label='Fecha estimada de vencimiento / horizonte',
+        widget=forms.DateInput(attrs={
+            'type': 'date',
+            'class': FORM_INPUT,
+            'id': 'id_fecha_vencimiento',
+        }),
+    )
+    notas = forms.CharField(
+        required=False,
+        label='Notas u objetivos',
+        widget=forms.Textarea(attrs={'class': FORM_INPUT, 'rows': 2, 'placeholder': 'Detalles sobre la inversión, entidad, plazo...'}),
+    )
+
+
+class EditarInversionForm(forms.Form):
+    nombre = forms.CharField(
+        label='Nombre / descripción',
+        max_length=200,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT}),
+    )
+    tipo_activo = forms.ChoiceField(
+        label='Tipo de activo',
+        choices=[
+            ('acciones', 'Acciones'),
+            ('cripto', 'Criptomonedas'),
+            ('fondos', 'Fondos indexados'),
+            ('inmobiliario', 'Bienes raíces'),
+            ('renta_fija', 'Renta fija / CDT'),
+            ('otro', 'Otro'),
+        ],
+        widget=forms.Select(attrs={'class': FORM_INPUT}),
+    )
+    valor_actual = MontoCOPField(
+        label='Valor actual estimado (para calcular rendimiento vigente)',
+        required=False,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true', 'placeholder': '$ 0'}),
+    )
+    rendimiento_esperado = forms.DecimalField(
+        label='Rendimiento esperado (% anual)',
+        required=False,
+        max_digits=6,
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={'class': FORM_INPUT, 'step': '0.1'}),
     )
     fecha_vencimiento = forms.DateField(
         label='Fecha de vencimiento',
         widget=forms.DateInput(attrs={
             'type': 'date',
             'class': FORM_INPUT,
-            'id': 'id_fecha_vencimiento',
         }),
     )
     notas = forms.CharField(

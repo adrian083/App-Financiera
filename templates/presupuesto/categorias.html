@@ -1,96 +1,361 @@
 {% extends 'base.html' %}
 {% load finanzas_tags %}
 
-{% block title %}Categorías — FinanzasApp{% endblock %}
-{% block header_eyebrow %}Ajustes{% endblock %}
-{% block header_title %}Categorías de gastos{% endblock %}
+{% block title %}Categorías y Subcategorías — FinanzasApp{% endblock %}
+{% block header_eyebrow %}Configuración de Gastos{% endblock %}
+{% block header_title %}Categorías y Subcategorías{% endblock %}
 
 {% block content %}
 <!-- ===================== SETTINGS TABS ===================== -->
-<div class="mb-6 flex flex-wrap gap-1 p-1 rounded-xl bg-fintech-card border border-fintech-border w-full sm:w-auto sm:inline-flex">
-    <a href="{% url 'configuracion_editar' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-colors">
+<div class="mb-6 flex flex-wrap gap-1 p-1 rounded-2xl bg-fintech-card border border-fintech-border w-full sm:w-auto sm:inline-flex">
+    <a href="{% url 'configuracion_editar' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
         <i class="fas fa-user text-xs"></i> Perfil y preferencias
     </a>
-    <a href="{% url 'categorias_lista' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-fintech-emerald/15 text-fintech-emeraldLight">
-        <i class="fas fa-tags text-xs"></i> Categorías
+    <a href="{% url 'categorias_lista' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-fintech-emerald/15 text-fintech-emeraldLight border border-fintech-emerald/30 shadow-sm">
+        <i class="fas fa-tags text-xs"></i> Categorías & Subcategorías
     </a>
-    <a href="{% url 'gastos_fijos_lista' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-colors">
+    <a href="{% url 'gastos_fijos_lista' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
         <i class="fas fa-calendar-alt text-xs"></i> Gastos fijos
     </a>
 </div>
 
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-    <!-- ===================== CATEGORY LIST ===================== -->
-    <div class="xl:col-span-2">
-        <div class="bg-fintech-card rounded-2xl border border-fintech-border p-5 lg:p-6">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-white font-bold text-lg">Tus categorías</h2>
+    <!-- ===================== LISTA DE CATEGORÍAS Y SUBCATEGORÍAS ===================== -->
+    <div class="xl:col-span-2 space-y-4">
+        <div class="fin-card p-5 lg:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 pb-4 border-b border-fintech-border">
+                <div>
+                    <h2 class="text-white font-bold text-lg flex items-center gap-2">
+                        <i class="fas fa-folder-tree text-fintech-cyan"></i>
+                        <span>Categorías y Subcategorías</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Clasifica detalladamente cada salida de dinero.</p>
+                </div>
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-fintech-bg border border-fintech-border text-slate-300 text-xs font-medium">{{ total_categorias }} total</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-fintech-emerald/10 text-fintech-emeraldLight text-xs font-medium">{{ total_activas }} activas</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 text-xs font-semibold">
+                        {{ total_categorias }} Categoría{{ total_categorias|pluralize:"s" }}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-xl bg-fintech-emerald/15 text-fintech-emeraldLight border border-fintech-emerald/30 text-xs font-semibold">
+                        {{ total_subcategorias }} Subcategoría{{ total_subcategorias|pluralize:"s" }}
+                    </span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="space-y-3">
                 {% for cat in categorias %}
-                <div class="group flex items-center gap-3 p-3.5 rounded-xl bg-fintech-bg border border-fintech-border hover:border-slate-500 transition-colors">
-                    <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: {{ cat.color }}22;">
-                        <span class="w-4 h-4 rounded-full" style="background-color: {{ cat.color }};"></span>
-                    </span>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-white font-medium truncate">{{ cat.nombre }}</p>
-                        {% if cat.activa %}
-                        <span class="text-[11px] font-medium text-fintech-emeraldLight">Activa</span>
-                        {% else %}
-                        <span class="text-[11px] font-medium text-slate-500">Inactiva</span>
-                        {% endif %}
+                <div class="rounded-2xl bg-fintech-card/70 border border-fintech-border p-4 transition-all hover:border-fintech-cyan/40">
+                    <div class="flex items-start sm:items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+                        <div class="flex items-center gap-3">
+                            <span class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background-color: {{ cat.color }}25; color: {{ cat.color }};">
+                                <i class="fas {{ cat.icono|default:'fa-tag' }} text-base"></i>
+                            </span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-white font-bold text-base">{{ cat.nombre }}</h3>
+                                    {% if cat.activa %}
+                                    <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-fintech-emerald/20 text-fintech-emeraldLight">Activa</span>
+                                    {% else %}
+                                    <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-slate-700 text-slate-400">Inactiva</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-xs text-slate-400">
+                                    {{ cat.subcategorias.count }} subcategoría{{ cat.subcategorias.count|pluralize:"s" }} asociadas
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Acciones de Categoría -->
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <button type="button" onclick="abrirModalSubcategoriaRapida('{{ cat.pk }}', '{{ cat.nombre|escapejs }}')" 
+                                    title="Agregar subcategoría" class="h-8 px-2.5 rounded-lg bg-fintech-cyan/15 text-fintech-cyan hover:bg-fintech-cyan/25 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i class="fas fa-plus text-[10px]"></i>
+                                <span>Subcategoría</span>
+                            </button>
+                            <button type="button" onclick="abrirModalEditarCategoria('{{ cat.pk }}', '{{ cat.nombre|escapejs }}', '{{ cat.color|escapejs }}', {{ cat.activa|yesno:'true,false' }})" 
+                                    title="Editar categoría" class="w-8 h-8 rounded-lg bg-fintech-card border border-fintech-border text-slate-300 hover:text-white hover:border-slate-500 flex items-center justify-center transition-colors">
+                                <i class="fas fa-pen text-xs"></i>
+                            </button>
+                            <button type="button" onclick="abrirModalEliminarCategoria('{{ cat.pk }}', '{{ cat.nombre|escapejs }}')" 
+                                    title="Eliminar categoría" class="w-8 h-8 rounded-lg bg-fintech-rose/10 border border-fintech-rose/20 text-fintech-rose hover:bg-fintech-rose/20 flex items-center justify-center transition-colors">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </div>
                     </div>
-                    {% if user.is_staff %}
-                    <a href="{% url 'admin:presupuesto_categoria_change' cat.pk %}" title="Editar en admin"
-                        class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-fintech-cyan hover:bg-fintech-cyan/10 transition-colors">
-                        <i class="fas fa-pen text-xs"></i>
-                    </a>
-                    {% endif %}
+
+                    <!-- Lista de Subcategorías de esta categoría -->
+                    <div class="mt-3 pt-3 border-t border-fintech-border/40">
+                        {% with subs=cat.subcategorias.all %}
+                            {% if subs %}
+                            <div class="flex flex-wrap gap-2 items-center">
+                                {% for sub in subs %}
+                                <div class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 hover:border-slate-600 text-xs">
+                                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ cat.color }};"></span>
+                                    <span class="text-slate-200 font-medium">{{ sub.nombre }}</span>
+                                    <div class="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity ml-1">
+                                        <button type="button" onclick="abrirModalEditarSubcategoria('{{ sub.pk }}', '{{ sub.categoria.pk }}', '{{ sub.nombre|escapejs }}', {{ sub.activa|yesno:'true,false' }})" 
+                                                title="Editar" class="text-slate-400 hover:text-fintech-cyan">
+                                            <i class="fas fa-pen text-[10px]"></i>
+                                        </button>
+                                        <button type="button" onclick="abrirModalEliminarSubcategoria('{{ sub.pk }}', '{{ sub.nombre|escapejs }}')" 
+                                                title="Eliminar" class="text-slate-400 hover:text-fintech-rose">
+                                            <i class="fas fa-times text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-xs text-slate-500 italic">No hay subcategorías creadas aún para esta categoría.</p>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
                 </div>
                 {% empty %}
-                <div class="sm:col-span-2 text-center py-12">
-                    <div class="w-16 h-16 rounded-2xl bg-fintech-bg border border-fintech-border flex items-center justify-center mx-auto mb-3">
-                        <i class="fas fa-tags text-slate-600 text-2xl"></i>
+                <div class="text-center py-12">
+                    <div class="w-16 h-16 rounded-2xl bg-fintech-card border border-fintech-border flex items-center justify-center mx-auto mb-3 text-slate-500 text-2xl">
+                        <i class="fas fa-tags"></i>
                     </div>
-                    <p class="text-slate-400">No hay categorías todavía.</p>
-                    <p class="text-slate-500 text-sm mt-1">Crea la primera en el panel de la derecha.</p>
+                    <p class="text-slate-300 font-semibold">No tienes categorías aún.</p>
+                    <p class="text-slate-500 text-sm mt-1">Crea tu primera categoría en el formulario de la derecha.</p>
                 </div>
                 {% endfor %}
             </div>
         </div>
     </div>
 
-    <!-- ===================== ADD FORM ===================== -->
-    <div class="xl:col-span-1">
-        <div class="bg-fintech-card rounded-2xl border border-fintech-border p-5 lg:p-6 xl:sticky xl:top-24">
-            <div class="flex items-center gap-3 mb-5">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-fintech-emerald to-fintech-cyan flex items-center justify-center">
-                    <i class="fas fa-plus text-white"></i>
+    <!-- ===================== PANELES PARA CREAR ===================== -->
+    <div class="xl:col-span-1 space-y-5">
+        <!-- Card 1: Crear Categoría -->
+        <div class="fin-card p-5 lg:p-6">
+            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-fintech-border">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-fintech-emerald to-fintech-cyan flex items-center justify-center text-white shadow-md">
+                    <i class="fas fa-folder-plus"></i>
                 </div>
                 <div>
-                    <h2 class="text-white font-bold text-lg leading-tight">Nueva categoría</h2>
-                    <p class="text-slate-400 text-xs">Organiza tus gastos</p>
+                    <h3 class="text-white font-bold text-base leading-tight">Nueva Categoría</h3>
+                    <p class="text-slate-400 text-xs">Agrupador principal de gastos</p>
                 </div>
             </div>
             <form method="post" action="{% url 'categoria_crear' %}" class="space-y-4">
                 {% csrf_token %}
                 {% for field in form %}
                 <div>
-                    <label class="form-label">{{ field.label }}</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ field.label }}</label>
                     {{ field }}
                     {% for e in field.errors %}<p class="text-xs text-fintech-rose mt-1">{{ e }}</p>{% endfor %}
                 </div>
                 {% endfor %}
-                <button type="submit" class="w-full bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white py-3.5 rounded-xl font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-fintech-emerald/25">
-                    Crear categoría
+                <button type="submit" class="w-full bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white py-3 rounded-xl font-semibold hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-fintech-emerald/25 text-sm">
+                    Guardar Categoría
+                </button>
+            </form>
+        </div>
+
+        <!-- Card 2: Crear Subcategoría -->
+        <div class="fin-card p-5 lg:p-6">
+            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-fintech-border">
+                <div class="w-10 h-10 rounded-xl bg-fintech-cyan/20 border border-fintech-cyan/40 flex items-center justify-center text-fintech-cyan shadow-md">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold text-base leading-tight">Nueva Subcategoría</h3>
+                    <p class="text-slate-400 text-xs">Desglose específico de una categoría</p>
+                </div>
+            </div>
+            <form method="post" action="{% url 'subcategoria_crear' %}" class="space-y-4">
+                {% csrf_token %}
+                {% for field in form_sub %}
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ field.label }}</label>
+                    {{ field }}
+                    {% for e in field.errors %}<p class="text-xs text-fintech-rose mt-1">{{ e }}</p>{% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="w-full bg-fintech-cyan text-slate-950 py-3 rounded-xl font-semibold hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-fintech-cyan/25 text-sm">
+                    Guardar Subcategoría
                 </button>
             </form>
         </div>
     </div>
 </div>
+
+<!-- ===================== MODALES ===================== -->
+
+<!-- Modal Editar Categoría -->
+<div id="modal-editar-categoria" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="cerrarModalEditarCategoria()"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-strong border border-fintech-border rounded-3xl p-6 shadow-2xl animate-scale-in">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-fintech-border">
+                <h3 class="text-white font-bold text-base flex items-center gap-2">
+                    <i class="fas fa-pen text-fintech-cyan"></i>
+                    <span>Editar Categoría</span>
+                </h3>
+                <button type="button" onclick="cerrarModalEditarCategoria()" class="text-slate-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="form-editar-categoria" method="post" action="" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre</label>
+                    <input type="text" name="nombre" id="edit-cat-nombre" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Color</label>
+                    <input type="color" name="color" id="edit-cat-color" class="w-full h-11 p-1 rounded-xl bg-fintech-card border border-fintech-border cursor-pointer">
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" name="activa" id="edit-cat-activa" class="w-4 h-4 rounded text-fintech-emerald focus:ring-0">
+                    <label for="edit-cat-activa" class="text-xs font-medium text-slate-200">Categoría Activa</label>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="cerrarModalEditarCategoria()" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-sm font-semibold">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-fintech-cyan text-slate-950 font-semibold text-sm hover:opacity-90">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Categoría -->
+<div id="modal-eliminar-categoria" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="cerrarModalEliminarCategoria()"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-strong border border-fintech-rose/40 rounded-3xl p-6 shadow-2xl animate-scale-in">
+            <div class="w-12 h-12 rounded-2xl bg-fintech-rose/20 text-fintech-rose flex items-center justify-center text-xl mb-4">
+                <i class="fas fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-white font-bold text-lg mb-1">¿Eliminar categoría?</h3>
+            <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                Estás por eliminar la categoría <strong id="delete-cat-nombre" class="text-white"></strong>. 
+                Sus plantillas de gasto fijo y subcategorías asociadas serán gestionadas de forma segura y tus movimientos históricos no se perderán.
+            </p>
+            <form id="form-eliminar-categoria" method="post" action="" class="flex gap-2">
+                {% csrf_token %}
+                <button type="button" onclick="cerrarModalEliminarCategoria()" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-sm font-semibold">Cancelar</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-fintech-rose text-white font-semibold text-sm hover:opacity-90">Eliminar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Subcategoría -->
+<div id="modal-editar-subcategoria" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="cerrarModalEditarSubcategoria()"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-strong border border-fintech-border rounded-3xl p-6 shadow-2xl animate-scale-in">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-fintech-border">
+                <h3 class="text-white font-bold text-base flex items-center gap-2">
+                    <i class="fas fa-pen text-fintech-cyan"></i>
+                    <span>Editar Subcategoría</span>
+                </h3>
+                <button type="button" onclick="cerrarModalEditarSubcategoria()" class="text-slate-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="form-editar-subcategoria" method="post" action="" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Categoría Padre</label>
+                    <select name="categoria" id="edit-sub-categoria" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                        {% for cat in categorias %}
+                        <option value="{{ cat.pk }}">{{ cat.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre</label>
+                    <input type="text" name="nombre" id="edit-sub-nombre" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" name="activa" id="edit-sub-activa" class="w-4 h-4 rounded text-fintech-emerald focus:ring-0">
+                    <label for="edit-sub-activa" class="text-xs font-medium text-slate-200">Subcategoría Activa</label>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="cerrarModalEditarSubcategoria()" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-sm font-semibold">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-fintech-cyan text-slate-950 font-semibold text-sm hover:opacity-90">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Subcategoría -->
+<div id="modal-eliminar-subcategoria" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="cerrarModalEliminarSubcategoria()"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-strong border border-fintech-rose/40 rounded-3xl p-6 shadow-2xl animate-scale-in">
+            <div class="w-12 h-12 rounded-2xl bg-fintech-rose/20 text-fintech-rose flex items-center justify-center text-xl mb-4">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3 class="text-white font-bold text-lg mb-1">¿Eliminar subcategoría?</h3>
+            <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                ¿Estás seguro de eliminar la subcategoría <strong id="delete-sub-nombre" class="text-white"></strong>? Los movimientos pasados mantendrán su categoría padre.
+            </p>
+            <form id="form-eliminar-subcategoria" method="post" action="" class="flex gap-2">
+                {% csrf_token %}
+                <button type="button" onclick="cerrarModalEliminarSubcategoria()" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-sm font-semibold">Cancelar</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-fintech-rose text-white font-semibold text-sm hover:opacity-90">Eliminar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
+
+{% block extra_js %}
+<script>
+    // Handlers para Categoría
+    function abrirModalEditarCategoria(id, nombre, color, activa) {
+        document.getElementById('form-editar-categoria').action = '/categorias/' + id + '/editar/';
+        document.getElementById('edit-cat-nombre').value = nombre;
+        document.getElementById('edit-cat-color').value = color;
+        document.getElementById('edit-cat-activa').checked = activa;
+        document.getElementById('modal-editar-categoria').classList.remove('hidden');
+    }
+    function cerrarModalEditarCategoria() {
+        document.getElementById('modal-editar-categoria').classList.add('hidden');
+    }
+
+    function abrirModalEliminarCategoria(id, nombre) {
+        document.getElementById('form-eliminar-categoria').action = '/categorias/' + id + '/eliminar/';
+        document.getElementById('delete-cat-nombre').textContent = '"' + nombre + '"';
+        document.getElementById('modal-eliminar-categoria').classList.remove('hidden');
+    }
+    function cerrarModalEliminarCategoria() {
+        document.getElementById('modal-eliminar-categoria').classList.add('hidden');
+    }
+
+    // Handlers para Subcategoría
+    function abrirModalSubcategoriaRapida(catId, catNombre) {
+        const sel = document.querySelector('form[action="{% url 'subcategoria_crear' %}"] select[name="categoria"]');
+        if (sel) {
+            sel.value = catId;
+            sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            sel.focus();
+        }
+    }
+
+    function abrirModalEditarSubcategoria(id, catId, nombre, activa) {
+        document.getElementById('form-editar-subcategoria').action = '/subcategorias/' + id + '/editar/';
+        document.getElementById('edit-sub-categoria').value = catId;
+        document.getElementById('edit-sub-nombre').value = nombre;
+        document.getElementById('edit-sub-activa').checked = activa;
+        document.getElementById('modal-editar-subcategoria').classList.remove('hidden');
+    }
+    function cerrarModalEditarSubcategoria() {
+        document.getElementById('modal-editar-subcategoria').classList.add('hidden');
+    }
+
+    function abrirModalEliminarSubcategoria(id, nombre) {
+        document.getElementById('form-eliminar-subcategoria').action = '/subcategorias/' + id + '/eliminar/';
+        document.getElementById('delete-sub-nombre').textContent = '"' + nombre + '"';
+        document.getElementById('modal-eliminar-subcategoria').classList.remove('hidden');
+    }
+    function cerrarModalEliminarSubcategoria() {
+        document.getElementById('modal-eliminar-subcategoria').classList.add('hidden');
+    }
+</script>
+{% endblock %}
+

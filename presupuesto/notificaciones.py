@@ -1,10 +1,3 @@
-"""Generación del centro de notificaciones.
-
-Construye una lista de notificaciones "en vivo" a partir del estado financiero
-del usuario: pagos por vencer o vencidos, eventos próximos del calendario, plazo
-de confirmación del ciclo y alertas de saldo bajo. No persiste nada en la base de
-datos; se recalcula en cada request para el usuario autenticado.
-"""
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -15,7 +8,9 @@ from presupuesto.models import (
     ConfiguracionUsuario,
     EventoCalendario,
     Movimiento,
+    NotificacionLeida,
 )
+from ahorros.models import Inversion
 
 # Ventana (en días) para considerar un pago/evento como "próximo".
 DIAS_PROXIMO = 7
@@ -35,7 +30,7 @@ def _dias_texto(dias: int) -> str:
 
 
 def construir_notificaciones(usuario) -> list[dict]:
-    """Devuelve las notificaciones ordenadas por prioridad para el usuario."""
+    """Devuelve las notificaciones pendientes (no leídas) ordenadas por prioridad para el usuario."""
     hoy = date.today()
     notifs: list[dict] = []
 
@@ -46,6 +41,14 @@ def construir_notificaciones(usuario) -> list[dict]:
 
     if not config or not config.configurado:
         return notifs
+
+    # Obtener claves de notificaciones ya leídas/descartadas por este usuario
+    try:
+        claves_leidas = set(
+            NotificacionLeida.objects.filter(usuario=usuario).values_list('clave', flat=True)
+        )
+    except Exception:
+        claves_leidas = set()
 
     ciclo = CicloMensual.obtener_activo(usuario)
 
@@ -65,14 +68,19 @@ def construir_notificaciones(usuario) -> list[dict]:
             dias = (mov.fecha_vencimiento - hoy).days
             if dias > DIAS_PROXIMO:
                 continue
+            clave = f'pago_{mov.pk}_{mov.fecha_vencimiento.isoformat()}'
+            if clave in claves_leidas:
+                continue
             vencido = dias < 0
             notifs.append({
+                'clave': clave,
                 'tipo': 'pago',
                 'nivel': 'alerta' if vencido else 'aviso',
                 'icono': 'fa-file-invoice-dollar',
                 'titulo': mov.descripcion,
                 'detalle': f'{formato_cop(mov.monto)} · {_dias_texto(dias)}',
                 'fecha': mov.fecha_vencimiento,
+                'url': '#',
                 'orden': dias,
             })
 
@@ -84,17 +92,22 @@ def construir_notificaciones(usuario) -> list[dict]:
         fecha__lte=hoy + timedelta(days=DIAS_PROXIMO),
     ).order_by('fecha')
     for ev in eventos:
+        clave = f'evento_{ev.pk}_{ev.fecha.isoformat()}'
+        if clave in claves_leidas:
+            continue
         dias = (ev.fecha - hoy).days
         detalle = _dias_texto(dias)
         if ev.monto:
             detalle = f'{formato_cop(ev.monto)} · {detalle}'
         notifs.append({
+            'clave': clave,
             'tipo': 'evento',
             'nivel': 'aviso',
             'icono': 'fa-calendar-day' if ev.tipo == EventoCalendario.PAGO else 'fa-bell',
             'titulo': ev.titulo,
             'detalle': detalle,
             'fecha': ev.fecha,
+            'url': '/calendario/',
             'orden': dias,
         })
 
@@ -103,34 +116,78 @@ def construir_notificaciones(usuario) -> list[dict]:
         limite = ciclo.fecha_fin + timedelta(days=1 + config.dias_plazo_tolerancia)
         if hoy > ciclo.fecha_fin:
             dias_para_limite = (limite - hoy).days
-            notifs.append({
-                'tipo': 'ciclo',
-                'nivel': 'alerta' if dias_para_limite < 0 else 'aviso',
-                'icono': 'fa-rotate',
-                'titulo': 'Confirma el cierre de tu ciclo',
-                'detalle': (
-                    'El plazo de confirmación ya venció'
-                    if dias_para_limite < 0
-                    else f'Tienes {max(dias_para_limite, 0)} día(s) para confirmar'
-                ),
-                'fecha': limite,
-                'orden': -1000,  # máxima prioridad
-            })
+            clave = f'ciclo_cierre_{ciclo.pk}_{ciclo.fecha_fin.isoformat()}'
+            if clave not in claves_leidas:
+                notifs.append({
+                    'clave': clave,
+                    'tipo': 'ciclo',
+                    'nivel': 'alerta' if dias_para_limite < 0 else 'aviso',
+                    'icono': 'fa-rotate',
+                    'titulo': 'Confirma el cierre de tu ciclo',
+                    'detalle': (
+                        'El plazo de confirmación ya venció'
+                        if dias_para_limite < 0
+                        else f'Tienes {max(dias_para_limite, 0)} día(s) para confirmar'
+                    ),
+                    'fecha': limite,
+                    'url': '/confirmar-ciclo/',
+                    'orden': -1000,  # máxima prioridad
+                })
 
     # 4) Saldo bajo respecto a los ingresos del ciclo.
     if ciclo:
         ingresos = ciclo.total_ingresos()
         saldo = ciclo.saldo_disponible()
         if ingresos > 0 and saldo <= (ingresos * UMBRAL_SALDO_BAJO):
-            notifs.append({
-                'tipo': 'saldo',
-                'nivel': 'alerta' if saldo <= 0 else 'aviso',
-                'icono': 'fa-wallet',
-                'titulo': 'Saldo disponible bajo',
-                'detalle': f'Te queda {formato_cop(saldo)} este ciclo',
-                'fecha': hoy,
-                'orden': -500,
-            })
+            clave = f'saldo_bajo_{ciclo.pk}_{hoy.isoformat()}'
+            if clave not in claves_leidas:
+                notifs.append({
+                    'clave': clave,
+                    'tipo': 'saldo',
+                    'nivel': 'alerta' if saldo <= 0 else 'aviso',
+                    'icono': 'fa-wallet',
+                    'titulo': 'Saldo disponible bajo',
+                    'detalle': f'Te queda {formato_cop(saldo)} este ciclo',
+                    'fecha': hoy,
+                    'url': '/',
+                    'orden': -500,
+                })
+
+    # 5) Inversiones vencidas o próximas a vencer
+    inversiones_abiertas = Inversion.objects.filter(
+        usuario=usuario,
+        estado__in=[Inversion.ACTIVA, Inversion.EN_CURSO, Inversion.VENCIDA_PENDIENTE],
+    )
+    for inv in inversiones_abiertas:
+        dias_inv = (inv.fecha_vencimiento - hoy).days
+        if dias_inv <= 0:
+            clave = f'inversion_vencida_{inv.pk}_{inv.fecha_vencimiento.isoformat()}'
+            if clave not in claves_leidas:
+                notifs.append({
+                    'clave': clave,
+                    'tipo': 'inversion',
+                    'nivel': 'alerta',
+                    'icono': 'fa-chart-line',
+                    'titulo': f'Inversión por liquidar: {inv.nombre}',
+                    'detalle': f'{formato_cop(inv.monto_inicial)} · {_dias_texto(dias_inv)}',
+                    'fecha': inv.fecha_vencimiento,
+                    'url': '/ahorros/inversiones/',
+                    'orden': -700,
+                })
+        elif dias_inv <= DIAS_PROXIMO:
+            clave = f'inversion_proxima_{inv.pk}_{inv.fecha_vencimiento.isoformat()}'
+            if clave not in claves_leidas:
+                notifs.append({
+                    'clave': clave,
+                    'tipo': 'inversion',
+                    'nivel': 'aviso',
+                    'icono': 'fa-clock',
+                    'titulo': f'Inversión próxima a vencer: {inv.nombre}',
+                    'detalle': f'{formato_cop(inv.monto_inicial)} · {_dias_texto(dias_inv)}',
+                    'fecha': inv.fecha_vencimiento,
+                    'url': '/ahorros/inversiones/',
+                    'orden': dias_inv,
+                })
 
     # Ordenar: primero lo más urgente (orden menor), luego por fecha.
     notifs.sort(key=lambda n: (n['orden'], n['fecha']))

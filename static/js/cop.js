@@ -20,6 +20,8 @@ function initCOPInputs() {
         if (input.dataset.copInit) return;
         input.dataset.copInit = '1';
 
+        const allowZero = input.dataset.allowZero === 'true' || input.hasAttribute('data-allow-zero');
+
         input.addEventListener('input', function () {
             const raw = this.value.replace(/[^\d]/g, '');
             if (raw === '') {
@@ -31,13 +33,31 @@ function initCOPInputs() {
         });
 
         input.addEventListener('blur', function () {
+            const raw = this.value.replace(/[^\d]/g, '');
+            if (raw === '') {
+                if (allowZero) {
+                    this.value = '$ 0';
+                } else {
+                    this.value = '';
+                }
+                return;
+            }
             const val = parseCOP(this.value);
-            this.value = val > 0 ? formatCOP(val) : '';
+            if (val === 0 && !allowZero) {
+                this.value = '';
+            } else {
+                this.value = formatCOP(val);
+            }
         });
 
-        if (input.value && !input.value.includes('$')) {
-            const val = parseCOP(input.value);
-            if (val > 0) input.value = formatCOP(val);
+        if (input.value !== undefined && input.value !== null && input.value !== '') {
+            const raw = String(input.value).replace(/[^\d]/g, '');
+            if (raw !== '') {
+                const val = parseCOP(input.value);
+                if (val > 0 || allowZero) {
+                    input.value = formatCOP(val);
+                }
+            }
         }
     });
 }

@@ -1,126 +1,189 @@
 {% extends 'base.html' %}
 {% load finanzas_tags %}
 
-{% block title %}Inversiones — FinanzasApp{% endblock %}
-{% block header_eyebrow %}Ahorros{% endblock %}
-{% block header_title %}Inversiones{% endblock %}
+{% block title %}Portafolio de Inversiones — FinanzasApp{% endblock %}
+{% block header_eyebrow %}Patrimonio y Rentabilidad{% endblock %}
+{% block header_title %}Portafolio de Inversiones{% endblock %}
 
 {% block content %}
 <!-- ===================== NAVIGATION TABS ===================== -->
-<div class="flex items-center gap-2 mb-6 overflow-x-auto pb-1">
-    <a href="{% url 'dashboard_ahorros' %}" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white border border-transparent hover:border-slate-500 whitespace-nowrap transition-colors">
-        <i class="fas fa-home mr-2"></i>Dashboard
-    </a>
-    <a href="{% url 'metas_ahorro' %}" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white border border-transparent hover:border-slate-500 whitespace-nowrap transition-colors">
-        <i class="fas fa-bullseye mr-2"></i>Metas
-    </a>
-    <a href="{% url 'inversiones_detalle' %}" class="px-4 py-2 rounded-lg text-sm font-medium bg-fintech-emerald/10 text-fintech-emeraldLight border border-fintech-emerald/20 whitespace-nowrap">
-        <i class="fas fa-chart-pie mr-2"></i>Inversiones
-    </a>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div class="flex items-center gap-1 p-1 rounded-2xl bg-fintech-card border border-fintech-border overflow-x-auto scrollbar-hide">
+        <a href="{% url 'dashboard_ahorros' %}" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
+            <i class="fas fa-home mr-1.5 text-xs"></i> Dashboard
+        </a>
+        <a href="{% url 'metas_ahorro' %}" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">
+            <i class="fas fa-bullseye mr-1.5 text-xs"></i> Metas
+        </a>
+        <a href="{% url 'inversiones_detalle' %}" class="px-4 py-2 rounded-xl text-sm font-semibold bg-fintech-emerald/15 text-fintech-emeraldLight border border-fintech-emerald/30 shadow-sm">
+            <i class="fas fa-chart-line mr-1.5 text-xs"></i> Inversiones
+        </a>
+    </div>
+    <div>
+        <button type="button" onclick="openModal('modal-crear-inversion')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white font-semibold hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-fintech-emerald/20">
+            <i class="fas fa-plus text-sm"></i>
+            <span>Nueva Inversión</span>
+        </button>
+    </div>
 </div>
 
 <!-- ===================== SUMMARY CARDS ===================== -->
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-6 lg:mb-8">
-    <div class="bg-gradient-to-br from-fintech-cyan/20 to-fintech-cyan/5 rounded-2xl border border-fintech-cyan/30 p-5 lg:p-6">
-        <div class="flex items-center justify-between mb-3">
-            <span class="text-slate-300 text-sm font-medium">Capital invertido</span>
-            <div class="w-10 h-10 rounded-xl bg-fintech-cyan/20 flex items-center justify-center">
-                <i class="fas fa-chart-pie text-fintech-cyan"></i>
+<div class="stagger grid grid-cols-2 lg:grid-cols-5 gap-3 lg:gap-4 mb-6">
+    <!-- Capital Invertido -->
+    <div class="fin-card p-4 lg:p-5">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Capital Invertido</span>
+            <div class="w-8 h-8 rounded-xl bg-fintech-cyan/20 text-fintech-cyan flex items-center justify-center text-xs">
+                <i class="fas fa-wallet"></i>
             </div>
         </div>
-        <p class="text-2xl lg:text-3xl font-bold text-fintech-cyan tracking-tight">{{ monto_congelado|cop }}</p>
-        <p class="text-xs text-slate-400 mt-2">En inversiones activas</p>
+        <p class="text-xl lg:text-2xl font-black text-fintech-cyan monto-dinero">{{ monto_congelado|cop }}</p>
+        <p class="text-[11px] text-slate-400 mt-1">Costo de adquisición activo</p>
     </div>
 
-    <div class="bg-fintech-card rounded-2xl border border-fintech-border p-5 lg:p-6">
-        <div class="flex items-center justify-between mb-3">
-            <span class="text-slate-300 text-sm font-medium">Ganancias totales</span>
-            <div class="w-10 h-10 rounded-xl bg-fintech-emerald/20 flex items-center justify-center">
-                <i class="fas fa-arrow-trend-up text-fintech-emeraldLight"></i>
+    <!-- Valor Actual Portafolio -->
+    <div class="fin-card p-4 lg:p-5 border-fintech-emerald/30">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Valor Actual</span>
+            <div class="w-8 h-8 rounded-xl bg-fintech-emerald/20 text-fintech-emeraldLight flex items-center justify-center text-xs">
+                <i class="fas fa-chart-pie"></i>
             </div>
         </div>
-        <p class="text-2xl lg:text-3xl font-bold text-fintech-emeraldLight tracking-tight">{{ total_ganancias|cop }}</p>
-        <p class="text-xs text-slate-400 mt-2">Inversiones cerradas</p>
+        <p class="text-xl lg:text-2xl font-black text-fintech-emeraldLight monto-dinero">{{ valor_total_portafolio|cop }}</p>
+        <p class="text-[11px] text-slate-400 mt-1">Valuación vigente del mercado</p>
     </div>
 
-    <div class="bg-fintech-card rounded-2xl border border-fintech-border p-5 lg:p-6">
-        <div class="flex items-center justify-between mb-3">
-            <span class="text-slate-300 text-sm font-medium">Pérdidas totales</span>
-            <div class="w-10 h-10 rounded-xl bg-fintech-rose/20 flex items-center justify-center">
-                <i class="fas fa-arrow-trend-down text-fintech-rose"></i>
+    <!-- Ganancias Latentes (No Realizadas) -->
+    <div class="fin-card p-4 lg:p-5">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Ganancia Latente</span>
+            <div class="w-8 h-8 rounded-xl {% if total_ganancias_latentes >= 0 %}bg-fintech-emerald/20 text-fintech-emeraldLight{% else %}bg-fintech-rose/20 text-fintech-rose{% endif %} flex items-center justify-center text-xs">
+                <i class="fas {% if total_ganancias_latentes >= 0 %}fa-arrow-trend-up{% else %}fa-arrow-trend-down{% endif %}"></i>
             </div>
         </div>
-        <p class="text-2xl lg:text-3xl font-bold text-fintech-rose tracking-tight">{{ total_perdidas|cop }}</p>
-        <p class="text-xs text-slate-400 mt-2">Inversiones cerradas</p>
+        <p class="text-xl lg:text-2xl font-black {% if total_ganancias_latentes >= 0 %}text-fintech-emeraldLight{% else %}text-fintech-rose{% endif %} monto-dinero">
+            {% if total_ganancias_latentes > 0 %}+{% endif %}{{ total_ganancias_latentes|cop }}
+        </p>
+        <p class="text-[11px] text-slate-400 mt-1">Plusvalía en curso</p>
     </div>
 
-    <div class="bg-fintech-card rounded-2xl border border-fintech-border p-5 lg:p-6">
-        <div class="flex items-center justify-between mb-3">
-            <span class="text-slate-300 text-sm font-medium">ROI neto</span>
-            <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
-                <i class="fas fa-percentage text-blue-400"></i>
+    <!-- Ganancias Realizadas (Cerradas) -->
+    <div class="fin-card p-4 lg:p-5">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Ganancias Cobradas</span>
+            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs">
+                <i class="fas fa-check-double"></i>
             </div>
         </div>
-        <p class="text-2xl lg:text-3xl font-bold text-white tracking-tight">{{ roi }}%</p>
-        <p class="text-xs text-slate-400 mt-2">Retorno sobre inversión</p>
+        <p class="text-xl lg:text-2xl font-black text-blue-400 monto-dinero">{{ total_ganancias|cop }}</p>
+        <p class="text-[11px] text-slate-400 mt-1">Inversiones liquidadas</p>
+    </div>
+
+    <!-- ROI Global -->
+    <div class="fin-card p-4 lg:p-5 col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Retorno (ROI)</span>
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs">
+                <i class="fas fa-percent"></i>
+            </div>
+        </div>
+        <p class="text-xl lg:text-2xl font-black text-amber-400">{{ roi }}%</p>
+        <p class="text-[11px] text-slate-400 mt-1">Rentabilidad acumulada</p>
     </div>
 </div>
 
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
     <!-- ===================== INVERSIONES LIST ===================== -->
     <div class="xl:col-span-2">
-        <div class="bg-fintech-card rounded-2xl border border-fintech-border p-4 lg:p-6">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-white font-bold text-lg">Portafolio de inversiones</h2>
-                <span class="text-slate-400 text-sm">{{ inversiones|length }} inversión(es)</span>
+        <div class="fin-card p-5 lg:p-6">
+            <div class="flex items-center justify-between mb-5 pb-3 border-b border-fintech-border">
+                <h2 class="text-white font-bold text-lg flex items-center gap-2">
+                    <i class="fas fa-chart-line text-fintech-emeraldLight"></i>
+                    <span>Tus Posiciones</span>
+                </h2>
+                <span class="text-slate-400 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700">
+                    {{ inversiones|length }} activo{{ inversiones|length|pluralize:"s" }}
+                </span>
             </div>
 
             <div class="space-y-3">
                 {% for inv in inversiones %}
-                <div class="p-4 rounded-xl bg-fintech-bg border border-fintech-border hover:border-slate-500 transition-colors">
+                <div class="p-4 rounded-2xl bg-fintech-card/70 border border-fintech-border hover:border-fintech-cyan/40 transition-all">
                     <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background-color: {{ inv.color_activo }}22;">
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background-color: {{ inv.color_activo }}25;">
                             <i class="fas {{ inv.icono_activo }} text-lg" style="color: {{ inv.color_activo }};"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <h3 class="text-white font-semibold truncate">{{ inv.nombre }}</h3>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium
-                                    {% if inv.estado == 'activa' %}bg-fintech-emerald/10 text-fintech-emeraldLight
-                                    {% elif inv.estado == 'vencida' %}bg-amber-500/10 text-amber-300
-                                    {% elif inv.estado == 'ganancia' %}bg-fintech-emerald/10 text-fintech-emeraldLight
-                                    {% elif inv.estado == 'perdida' %}bg-fintech-rose/10 text-fintech-rose
-                                    {% else %}bg-slate-500/10 text-slate-400{% endif %} shrink-0">
-                                    {{ inv.get_estado_display }}
-                                </span>
+                            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-white font-bold text-base truncate">{{ inv.nombre }}</h3>
+                                    <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full
+                                        {% if inv.estado == 'activa' %}bg-fintech-emerald/20 text-fintech-emeraldLight border border-fintech-emerald/30
+                                        {% elif inv.estado == 'vencida' %}bg-amber-500/20 text-amber-300 border border-amber-500/30
+                                        {% elif inv.estado == 'ganancia' %}bg-blue-500/20 text-blue-300 border border-blue-500/30
+                                        {% elif inv.estado == 'perdida' %}bg-fintech-rose/20 text-fintech-rose border border-fintech-rose/30
+                                        {% else %}bg-slate-700 text-slate-300{% endif %}">
+                                        {{ inv.get_estado_display }}
+                                    </span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs text-slate-400 block">Valor Vigente</span>
+                                    <span class="text-base font-bold text-white monto-dinero">{{ inv.valor_vigente|cop }}</span>
+                                </div>
                             </div>
                             
-                            <div class="grid grid-cols-2 gap-4 text-sm mb-2">
+                            <!-- Grid de Datos Financieros -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs py-2 px-3 rounded-xl bg-slate-900/60 border border-fintech-border/40 mb-3">
                                 <div>
-                                    <span class="text-slate-400 text-xs">Monto inicial</span>
-                                    <p class="text-white font-medium">{{ inv.monto_inicial|cop }}</p>
+                                    <span class="text-slate-400 text-[10px] block">Costo Inicial</span>
+                                    <span class="text-slate-200 font-semibold monto-dinero">{{ inv.monto_inicial|cop }}</span>
                                 </div>
-                                {% if inv.monto_final %}
                                 <div>
-                                    <span class="text-slate-400 text-xs">Monto final</span>
-                                    <p class="text-white font-medium">{{ inv.monto_final|cop }}</p>
+                                    <span class="text-slate-400 text-[10px] block">Rent. Esperada</span>
+                                    <span class="text-fintech-cyan font-semibold">{{ inv.rendimiento_esperado|default:"0" }}%</span>
                                 </div>
-                                {% endif %}
+                                <div>
+                                    <span class="text-slate-400 text-[10px] block">Ganancia Latente</span>
+                                    <span class="font-semibold {% if inv.ganancia_no_realizada >= 0 %}text-fintech-emeraldLight{% else %}text-fintech-rose{% endif %} monto-dinero">
+                                        {% if inv.ganancia_no_realizada > 0 %}+{% endif %}{{ inv.ganancia_no_realizada|cop }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 text-[10px] block">ROI Individual</span>
+                                    <span class="font-semibold {% if inv.roi_actual >= 0 %}text-fintech-emeraldLight{% else %}text-fintech-rose{% endif %}">
+                                        {{ inv.roi_actual }}%
+                                    </span>
+                                </div>
                             </div>
 
-                            <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center justify-between text-xs flex-wrap gap-2">
                                 <div class="flex items-center gap-3 text-slate-400">
-                                    <span><i class="fas fa-tag mr-1"></i> {{ inv.get_tipo_activo_display }}</span>
-                                    {% if inv.rendimiento_esperado %}
-                                    <span><i class="fas fa-percent mr-1"></i> {{ inv.rendimiento_esperado }}% anual</span>
+                                    <span><i class="fas fa-tag mr-1 text-[10px]"></i> {{ inv.get_tipo_activo_display }}</span>
+                                    {% if inv.fecha_vencimiento %}
+                                    <span><i class="fas fa-calendar mr-1 text-[10px]"></i> Vence: {{ inv.fecha_vencimiento|date:"d/m/Y" }}</span>
                                     {% endif %}
                                 </div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <!-- Botón Editar -->
+                                    <button type="button" onclick="abrirModalEditarInversion('{{ inv.pk }}', '{{ inv.nombre|escapejs }}', '{{ inv.tipo_activo }}', '{{ inv.valor_vigente }}', '{{ inv.rendimiento_esperado|default:'0' }}', '{{ inv.fecha_vencimiento|date:'Y-m-d'|default:'' }}', '{{ inv.notas|default:''|escapejs }}')" 
+                                            class="w-8 h-8 rounded-lg bg-fintech-card border border-fintech-border text-slate-300 hover:text-white flex items-center justify-center transition-colors" title="Actualizar valor y datos">
+                                        <i class="fas fa-pen text-xs"></i>
+                                    </button>
+                                    <!-- Botón Cerrar/Liquidar -->
                                     {% if inv.esta_abierta %}
-                                    <button onclick="openModal('modal-cerrar-{{ inv.pk }}')" class="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-300 hover:bg-amber-500/20 transition-colors" title="Cerrar inversión">
-                                        <i class="fas fa-check text-sm"></i>
+                                    <button type="button" onclick="openModal('modal-cerrar-{{ inv.pk }}')" 
+                                            class="h-8 px-2.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 flex items-center gap-1 text-xs font-semibold transition-colors" title="Liquidar posición">
+                                        <i class="fas fa-check-circle text-xs"></i>
+                                        <span>Liquidar</span>
                                     </button>
                                     {% endif %}
+                                    <!-- Botón Eliminar -->
+                                    <form method="post" action="{% url 'eliminar_inversion' inv.pk %}" onsubmit="return confirm('¿Estás seguro de eliminar esta inversión? Se devolverá el monto congelado al saldo de ahorros si estaba activa.');" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="w-8 h-8 rounded-lg bg-fintech-rose/10 border border-fintech-rose/20 text-fintech-rose hover:bg-fintech-rose/20 flex items-center justify-center transition-colors" title="Eliminar">
+                                            <i class="fas fa-trash-alt text-xs"></i>
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         </div>
@@ -128,49 +191,52 @@
                 </div>
                 {% empty %}
                 <div class="text-center py-12">
-                    <div class="w-16 h-16 rounded-2xl bg-fintech-bg border border-fintech-border flex items-center justify-center mx-auto mb-3">
-                        <i class="fas fa-chart-line text-slate-600 text-2xl"></i>
+                    <div class="w-16 h-16 rounded-2xl bg-fintech-card border border-fintech-border flex items-center justify-center mx-auto mb-3 text-slate-500 text-2xl">
+                        <i class="fas fa-chart-line"></i>
                     </div>
-                    <p class="text-slate-400">No tienes inversiones registradas.</p>
-                    <p class="text-slate-500 text-sm mt-1">Ve al dashboard de ahorros para crear una.</p>
+                    <p class="text-slate-300 font-bold">No tienes inversiones registradas.</p>
+                    <p class="text-slate-500 text-xs mt-1">Haz clic en "Nueva Inversión" para poner a rentar tu dinero.</p>
                 </div>
                 {% endfor %}
             </div>
         </div>
     </div>
 
-    <!-- ===================== DISTRIBUCIÓN ===================== -->
+    <!-- ===================== DISTRIBUCIÓN POR ACTIVO ===================== -->
     <div class="xl:col-span-1">
-        <div class="bg-fintech-card rounded-2xl border border-fintech-border p-5 lg:p-6 xl:sticky xl:top-24">
-            <div class="flex items-center gap-3 mb-5">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-fintech-cyan to-fintech-emerald flex items-center justify-center">
-                    <i class="fas fa-chart-pie text-white"></i>
+        <div class="fin-card p-5 lg:p-6 xl:sticky xl:top-24">
+            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-fintech-border">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-fintech-cyan to-fintech-emerald flex items-center justify-center text-white shadow-md">
+                    <i class="fas fa-chart-pie"></i>
                 </div>
                 <div>
-                    <h2 class="text-white font-bold text-lg leading-tight">Distribución</h2>
-                    <p class="text-slate-400 text-xs">Por tipo de activo</p>
+                    <h2 class="text-white font-bold text-base leading-tight">Distribución</h2>
+                    <p class="text-slate-400 text-xs">Diversificación por tipo de activo</p>
                 </div>
             </div>
 
             <div class="space-y-4">
                 {% for item in distribucion %}
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style="background-color: {{ item.color }}22;">
-                        <i class="fas {{ item.icono }}" style="color: {{ item.color }};"></i>
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-fintech-border/50">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs" style="background-color: {{ item.color }}25; color: {{ item.color }};">
+                                <i class="fas {{ item.icono }}"></i>
+                            </span>
+                            <span class="text-white font-semibold text-xs">{{ item.nombre }}</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-200 monto-dinero">{{ item.total|cop }}</span>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-white font-medium text-sm truncate">{{ item.nombre }}</span>
-                            <span class="text-slate-400 text-xs">{{ item.total|cop }}</span>
-                        </div>
-                        <div class="h-2 rounded-full bg-fintech-border overflow-hidden">
-                            <div class="h-full rounded-full" style="width: {{ item.porcentaje }}%; background-color: {{ item.color }};"></div>
-                        </div>
+                    <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500" style="width: {{ item.porcentaje }}%; background-color: {{ item.color }};"></div>
+                    </div>
+                    <div class="text-right mt-1">
+                        <span class="text-[10px] text-slate-400 font-semibold">{{ item.porcentaje }}% del total</span>
                     </div>
                 </div>
                 {% empty %}
                 <div class="text-center py-8">
-                    <p class="text-slate-400 text-sm">Sin datos de distribución</p>
+                    <p class="text-slate-400 text-xs">Sin datos de distribución todavía.</p>
                 </div>
                 {% endfor %}
             </div>
@@ -180,23 +246,154 @@
 {% endblock %}
 
 {% block modals %}
+<!-- Modal Crear Inversión -->
+<div id="modal-crear-inversion" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+    <div class="glass-strong rounded-3xl shadow-2xl max-w-md w-full p-6 border border-fintech-border max-h-[90vh] overflow-y-auto animate-scale-in">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-fintech-border">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fas fa-plus-circle text-fintech-emeraldLight"></i>
+                <span>Nueva Inversión</span>
+            </h3>
+            <button type="button" onclick="closeModal('modal-crear-inversion')" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form method="post" action="{% url 'crear_inversion' %}" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'inversiones_detalle' %}">
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre / Título</label>
+                <input type="text" name="nombre" placeholder="Ej: CDT Bancolombia 180 días" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Tipo de Activo</label>
+                <select name="tipo_activo" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                    <option value="renta_fija">Renta fija / CDT</option>
+                    <option value="acciones">Acciones</option>
+                    <option value="fondos">Fondos indexados</option>
+                    <option value="cripto">Criptomonedas</option>
+                    <option value="inmobiliario">Bienes raíces</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Monto Inicial</label>
+                <input type="text" name="monto" data-cop="true" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm input-cop focus:border-fintech-cyan focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Rentabilidad (%)</label>
+                    <input type="number" step="0.01" name="rendimiento_esperado" placeholder="12.5" class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Vencimiento</label>
+                    <input type="date" name="fecha_vencimiento" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Notas / Entidad</label>
+                <input type="text" name="notas" placeholder="Plazo, tasa E.A., condiciones..." class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeModal('modal-crear-inversion')" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-sm font-semibold">Cancelar</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white font-semibold text-sm hover:opacity-90">Registrar Inversión</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Editar Inversión -->
+<div id="modal-editar-inversion" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+    <div class="glass-strong rounded-3xl shadow-2xl max-w-md w-full p-6 border border-fintech-border max-h-[90vh] overflow-y-auto animate-scale-in">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-fintech-border">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fas fa-pen text-fintech-cyan"></i>
+                <span>Actualizar Inversión</span>
+            </h3>
+            <button type="button" onclick="closeModal('modal-editar-inversion')" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="form-editar-inversion" method="post" action="" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre</label>
+                <input type="text" name="nombre" id="edit-inv-nombre" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Tipo de Activo</label>
+                <select name="tipo_activo" id="edit-inv-tipo" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                    <option value="renta_fija">Renta fija / CDT</option>
+                    <option value="acciones">Acciones</option>
+                    <option value="fondos">Fondos indexados</option>
+                    <option value="cripto">Criptomonedas</option>
+                    <option value="inmobiliario">Bienes raíces</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Valor Actual de Mercado (COP)</label>
+                <input type="text" name="valor_actual" id="edit-inv-valor" data-cop="true" required class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm input-cop focus:border-fintech-cyan focus:outline-none">
+                <p class="text-[11px] text-slate-400 mt-1">Actualiza este valor para reflejar las ganancias o pérdidas latentes.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Rentabilidad (%)</label>
+                    <input type="number" step="0.01" name="rendimiento_esperado" id="edit-inv-rendimiento" class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Vencimiento</label>
+                    <input type="date" name="fecha_vencimiento" id="edit-inv-vencimiento" class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Notas</label>
+                <input type="text" name="notas" id="edit-inv-notas" class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeModal('modal-editar-inversion')" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-sm font-semibold">Cancelar</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-fintech-cyan text-slate-950 font-semibold text-sm hover:opacity-90">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 {% for inv in inversiones %}
 {% if inv.esta_abierta %}
-<!-- Close Investment Modal -->
+<!-- Close/Liquidate Investment Modal -->
 <div id="modal-cerrar-{{ inv.pk }}" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
-    <div class="bg-fintech-card rounded-3xl shadow-2xl max-w-md w-full p-6 border border-fintech-border max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center gap-3 mb-6">
-            <div class="w-11 h-11 rounded-xl bg-amber-500/20 flex items-center justify-center"><i class="fas fa-check text-amber-400"></i></div>
-            <h2 class="text-xl font-bold text-white">Cerrar inversión</h2>
+    <div class="glass-strong rounded-3xl shadow-2xl max-w-md w-full p-6 border border-fintech-border max-h-[90vh] overflow-y-auto animate-scale-in">
+        <div class="flex items-center gap-3 mb-4 pb-3 border-b border-fintech-border">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-300">
+                <i class="fas fa-check-circle text-lg"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-white">Liquidar Inversión</h3>
+                <p class="text-xs text-slate-400">Cierra la posición y recupera el capital</p>
+            </div>
         </div>
-        <p class="text-slate-300 text-sm mb-4"><strong class="text-white">{{ inv.nombre }}</strong> — {{ inv.monto_inicial|cop }}</p>
+        <p class="text-slate-300 text-xs mb-4">
+            Inversión: <strong class="text-white">{{ inv.nombre }}</strong> (Invertido: <span class="text-fintech-cyan font-mono">{{ inv.monto_inicial|cop }}</span>)
+        </p>
         <form method="post" action="{% url 'cerrar_inversion' inv.pk %}">
             {% csrf_token %}
             <input type="hidden" name="next" value="{% url 'inversiones_detalle' %}">
-            <div class="mb-4"><label class="form-label">Monto final recuperado</label><input type="text" name="monto_final" data-cop="true" class="form-input input-cop"></div>
-            <label class="flex items-center gap-2 text-sm mb-4 text-slate-400"><input type="checkbox" name="extender" class="rounded" onchange="toggleExtenderInversion()"> Sigue en curso</label>
-            <div class="campo-nueva-fecha mb-4 hidden"><label class="form-label">Nueva fecha</label><input type="date" name="nueva_fecha" id="id_nueva_fecha_{{ inv.pk }}" class="form-input"></div>
-            <button type="submit" class="w-full bg-fintech-emerald hover:bg-emerald-600 text-white py-3.5 rounded-xl font-semibold transition-colors">Confirmar</button>
+            <div class="mb-4">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Monto final recuperado (Capital + Rendimiento)</label>
+                <input type="text" name="monto_final" value="{{ inv.valor_vigente }}" data-cop="true" class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm input-cop focus:border-fintech-cyan focus:outline-none" required>
+            </div>
+            <div class="flex items-center gap-2 mb-4">
+                <input type="checkbox" name="extender" id="ext-{{ inv.pk }}" class="w-4 h-4 rounded text-amber-500 focus:ring-0" onchange="toggleExtenderInversion('{{ inv.pk }}')">
+                <label for="ext-{{ inv.pk }}" class="text-xs font-medium text-slate-300">Sigue en curso (extender plazo)</label>
+            </div>
+            <div id="campo-nueva-fecha-{{ inv.pk }}" class="mb-4 hidden">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nueva fecha de vencimiento</label>
+                <input type="date" name="nueva_fecha" class="w-full h-11 px-3.5 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('modal-cerrar-{{ inv.pk }}')" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-sm font-semibold">Cancelar</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-fintech-emerald text-white font-semibold text-sm hover:opacity-90">Confirmar Cierre</button>
+            </div>
         </form>
     </div>
 </div>
@@ -206,26 +403,44 @@
 
 {% block extra_js %}
 <script>
-function openModal(id) {
-    const el = document.getElementById(id);
-    el.classList.remove('hidden');
-    el.classList.add('flex');
-    if (typeof initCOPInputs === 'function') initCOPInputs();
-}
-function closeModal(id) {
-    const el = document.getElementById(id);
-    el.classList.add('hidden');
-    el.classList.remove('flex');
-}
-function toggleExtenderInversion() {
-    const checkbox = event.target;
-    const campos = document.querySelectorAll('.campo-nueva-fecha');
-    campos.forEach(campo => {
-        campo.classList.toggle('hidden', !checkbox.checked);
+    function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            if (typeof initCOPInputs === 'function') initCOPInputs();
+        }
+    }
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+    }
+    function toggleExtenderInversion(pk) {
+        const checkbox = document.getElementById('ext-' + pk);
+        const campo = document.getElementById('campo-nueva-fecha-' + pk);
+        if (checkbox && campo) {
+            campo.classList.toggle('hidden', !checkbox.checked);
+        }
+    }
+    function abrirModalEditarInversion(id, nombre, tipo, valor, rendimiento, vencimiento, notas) {
+        document.getElementById('form-editar-inversion').action = '/ahorros/inversion/' + id + '/editar/';
+        document.getElementById('edit-inv-nombre').value = nombre;
+        document.getElementById('edit-inv-tipo').value = tipo;
+        document.getElementById('edit-inv-valor').value = valor;
+        document.getElementById('edit-inv-rendimiento').value = rendimiento;
+        document.getElementById('edit-inv-vencimiento').value = vencimiento;
+        document.getElementById('edit-inv-notas').value = notas;
+        openModal('modal-editar-inversion');
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof initCOPInputs === 'function') initCOPInputs();
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('accion') === 'crear') {
+            openModal('modal-crear-inversion');
+        }
     });
-}
-document.addEventListener('DOMContentLoaded', function () {
-    if (typeof initCOPInputs === 'function') initCOPInputs();
-});
 </script>
 {% endblock %}

@@ -8,6 +8,7 @@ from presupuesto.models import (
     Categoria,
     ConfiguracionUsuario,
     GastoFijoPlantilla,
+    Subcategoria,
 )
 
 
@@ -62,19 +63,42 @@ class PerfilAvatarForm(forms.ModelForm):
 
 
 class MontoCOPField(forms.CharField):
+    def __init__(self, *args, allow_zero=True, min_value=0, **kwargs):
+        self.allow_zero = allow_zero
+        self.min_value = min_value
+        super().__init__(*args, **kwargs)
+
     def to_python(self, value):
         if value in self.empty_values:
+            if self.allow_zero and not self.required:
+                from decimal import Decimal
+                return Decimal('0')
             return None
         return parse_cop(value)
+
+    def validate(self, value):
+        super().validate(value)
+        if value is None and not self.required:
+            return
+        if value is not None:
+            from decimal import Decimal
+            if not self.allow_zero and value <= Decimal('0'):
+                raise forms.ValidationError('El monto debe ser mayor a 0.')
+            if self.min_value is not None and value < Decimal(str(self.min_value)):
+                raise forms.ValidationError(f'El monto no puede ser menor a {self.min_value}.')
 
 
 class ConfiguracionForm(forms.ModelForm):
     salario_base = MontoCOPField(
-        label='Salario base mensual',
+        label='Salario base mensual (0 si no tienes ingreso fijo)',
+        required=False,
+        allow_zero=True,
+        min_value=0,
         widget=forms.TextInput(attrs={
             'class': FORM_INPUT_COP,
             'placeholder': '$ 0',
             'data-cop': 'true',
+            'data-allow-zero': 'true',
         }),
     )
     moneda = forms.ChoiceField(
@@ -111,79 +135,19 @@ class CategoriaForm(forms.ModelForm):
         model = Categoria
         fields = ['nombre', 'color', 'activa']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': FORM_INPUT}),
-            'color': forms.TextInput(attrs={'type': 'color', 'class': 'h-10 w-16 rounded border border-slate-300 dark:border-slate-600'}),
+            'nombre': forms.TextInput(attrs={'class': FORM_INPUT, 'placeholder': 'Ej. Vivienda, Alimentación...'}),
+            'color': forms.TextInput(attrs={'type': 'color', 'class': 'h-10 w-16 rounded border border-slate-300 dark:border-slate-600 cursor-pointer'}),
             'activa': forms.CheckboxInput(attrs={'class': 'rounded border-slate-300 dark:border-slate-600'}),
         }
 
 
-class MovimientoForm(forms.Form):
-    monto = MontoCOPField(
-        label='Monto',
-        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true'}),
-    )
-    descripcion = forms.CharField(
-        label='Descripción',
-        max_length=300,
-        widget=forms.TextInput(attrs={'class': FORM_INPUT}),
-    )
-    categoria = forms.ModelChoiceField(
-        queryset=Categoria.objects.none(),
-        required=False,
-        label='Categoría',
-        widget=forms.Select(attrs={'class': FORM_INPUT, 'id': 'id_categoria'}),
-    )
-    es_gasto_fijo = forms.BooleanField(
-        required=False,
-        label='Guardar como gasto fijo (plantilla)',
-        widget=forms.CheckboxInput(attrs={'class': 'rounded border-slate-300 dark:border-slate-600'}),
-    )
-
-    def __init__(self, *args, usuario=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        if usuario:
-            self.fields['categoria'].queryset = Categoria.objects.filter(
-                usuario=usuario, activa=True,
-            )
-
-
-class EnvioAhorroForm(forms.Form):
-    monto = MontoCOPField(
-        label='Monto',
-        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true'}),
-    )
-    descripcion = forms.CharField(
-        label='Descripción',
-        max_length=300,
-        widget=forms.TextInput(attrs={'class': FORM_INPUT}),
-    )
-
-
-class IngresoForm(forms.Form):
-    monto = MontoCOPField(
-        label='Monto',
-        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true'}),
-    )
-    descripcion = forms.CharField(
-        label='Descripción',
-        max_length=300,
-        widget=forms.TextInput(attrs={'class': FORM_INPUT}),
-    )
-
-
-class GastoFijoPlantillaForm(forms.ModelForm):
-    monto = MontoCOPField(
-        label='Monto mensual',
-        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true'}),
-    )
-
+class SubcategoriaForm(forms.ModelForm):
     class Meta:
-        model = GastoFijoPlantilla
-        fields = ['descripcion', 'monto', 'categoria', 'frecuencia', 'activa']
+        model = Subcategoria
+        fields = ['categoria', 'nombre', 'activa']
         widgets = {
-            'descripcion': forms.TextInput(attrs={'class': FORM_INPUT}),
             'categoria': forms.Select(attrs={'class': FORM_INPUT}),
-            'frecuencia': forms.Select(attrs={'class': FORM_INPUT}),
+            'nombre': forms.TextInput(attrs={'class': FORM_INPUT, 'placeholder': 'Ej. Supermercado, Domicilios...'}),
             'activa': forms.CheckboxInput(attrs={'class': 'rounded border-slate-300 dark:border-slate-600'}),
         }
 
@@ -193,16 +157,117 @@ class GastoFijoPlantillaForm(forms.ModelForm):
             self.fields['categoria'].queryset = Categoria.objects.filter(usuario=usuario, activa=True)
 
 
+class MovimientoForm(forms.Form):
+    monto = MontoCOPField(
+        label='Monto',
+        allow_zero=False,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true', 'placeholder': '$ 0'}),
+    )
+    descripcion = forms.CharField(
+        label='Descripción',
+        max_length=300,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT, 'placeholder': 'Ej. Almuerzo de trabajo'}),
+    )
+    categoria = forms.ModelChoiceField(
+        queryset=Categoria.objects.none(),
+        required=False,
+        label='Categoría',
+        widget=forms.Select(attrs={'class': FORM_INPUT, 'id': 'id_categoria'}),
+    )
+    subcategoria = forms.ModelChoiceField(
+        queryset=Subcategoria.objects.none(),
+        required=False,
+        label='Subcategoría (opcional)',
+        widget=forms.Select(attrs={'class': FORM_INPUT, 'id': 'id_subcategoria'}),
+    )
+    es_gasto_fijo = forms.BooleanField(
+        required=False,
+        label='Guardar también como plantilla de gasto fijo',
+        widget=forms.CheckboxInput(attrs={'class': 'rounded border-slate-300 dark:border-slate-600'}),
+    )
+
+    def __init__(self, *args, usuario=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if usuario:
+            self.fields['categoria'].queryset = Categoria.objects.filter(
+                usuario=usuario, activa=True,
+            )
+            self.fields['subcategoria'].queryset = Subcategoria.objects.filter(
+                usuario=usuario, activa=True,
+            )
+
+
+class EnvioAhorroForm(forms.Form):
+    monto = MontoCOPField(
+        label='Monto',
+        allow_zero=False,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true', 'placeholder': '$ 0'}),
+    )
+    descripcion = forms.CharField(
+        label='Descripción',
+        max_length=300,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT, 'placeholder': 'Ej. Aporte para fondo de emergencia'}),
+    )
+
+
+class IngresoForm(forms.Form):
+    monto = MontoCOPField(
+        label='Monto',
+        allow_zero=False,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true', 'placeholder': '$ 0'}),
+    )
+    descripcion = forms.CharField(
+        label='Descripción',
+        max_length=300,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT, 'placeholder': 'Ej. Pago de freelance, bono, venta'}),
+    )
+
+
+class GastoFijoPlantillaForm(forms.ModelForm):
+    monto = MontoCOPField(
+        label='Monto mensual',
+        allow_zero=False,
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true', 'placeholder': '$ 0'}),
+    )
+
+    class Meta:
+        model = GastoFijoPlantilla
+        fields = ['descripcion', 'monto', 'categoria', 'subcategoria', 'frecuencia', 'activa']
+        widgets = {
+            'descripcion': forms.TextInput(attrs={'class': FORM_INPUT, 'placeholder': 'Ej. Arriendo, Internet'}),
+            'categoria': forms.Select(attrs={'class': FORM_INPUT, 'id': 'id_gf_categoria'}),
+            'subcategoria': forms.Select(attrs={'class': FORM_INPUT, 'id': 'id_gf_subcategoria'}),
+            'frecuencia': forms.Select(attrs={'class': FORM_INPUT}),
+            'activa': forms.CheckboxInput(attrs={'class': 'rounded border-slate-300 dark:border-slate-600'}),
+        }
+
+    def __init__(self, *args, usuario=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if usuario:
+            self.fields['categoria'].queryset = Categoria.objects.filter(usuario=usuario, activa=True)
+            self.fields['subcategoria'].queryset = Subcategoria.objects.filter(usuario=usuario, activa=True)
+            self.fields['subcategoria'].required = False
+
+
 class CierreCicloForm(forms.Form):
     nuevo_salario = MontoCOPField(
-        label='Salario para el nuevo ciclo',
-        widget=forms.TextInput(attrs={'class': FORM_INPUT_COP, 'data-cop': 'true'}),
+        label='Salario para el nuevo ciclo (puede ser $ 0)',
+        required=False,
+        allow_zero=True,
+        min_value=0,
+        widget=forms.TextInput(attrs={
+            'class': FORM_INPUT_COP,
+            'data-cop': 'true',
+            'data-allow-zero': 'true',
+            'placeholder': '$ 0',
+        }),
     )
 
 
 class ConfirmarGastoFijoForm(forms.Form):
     movimiento_id = forms.IntegerField(widget=forms.HiddenInput())
     monto = MontoCOPField(
+        allow_zero=True,
         widget=forms.TextInput(attrs={
             'class': f'{FORM_INPUT_SM} w-40',
             'data-cop': 'true',

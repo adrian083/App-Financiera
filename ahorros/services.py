@@ -79,10 +79,10 @@ def retirar_ahorro(usuario, monto: Decimal, descripcion: str, ciclo: CicloMensua
 
 
 @transaction.atomic
-def crear_inversion(usuario, nombre, monto, fecha_vencimiento, notas=''):
+def crear_inversion(usuario, nombre, monto, fecha_vencimiento, notas='', tipo_activo=Inversion.OTRO, rendimiento_esperado=None):
     fondo = FondoAhorro.obtener(usuario)
     if fondo.saldo_disponible < monto:
-        raise ValueError('Saldo insuficiente para invertir.')
+        raise ValueError('Saldo insuficiente en tu fondo de ahorros para invertir este monto.')
 
     fondo.saldo_disponible -= monto
     fondo.save()
@@ -90,7 +90,10 @@ def crear_inversion(usuario, nombre, monto, fecha_vencimiento, notas=''):
     inversion = Inversion.objects.create(
         usuario=usuario,
         nombre=nombre,
+        tipo_activo=tipo_activo or Inversion.OTRO,
+        rendimiento_esperado=rendimiento_esperado,
         monto_inicial=monto,
+        valor_actual=monto,
         fecha_vencimiento=fecha_vencimiento,
         notas=notas,
     )

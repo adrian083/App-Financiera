@@ -374,30 +374,6 @@
 {% include 'partials/tutorial_modal.html' %}
 {% endif %}
 
-<!-- Quick Add Modal -->
-<div id="modal-quick-add" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
-    <div class="bg-fintech-card rounded-3xl shadow-2xl max-w-sm w-full p-6 border border-fintech-border">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-xl font-bold text-white">Nueva transacción</h2>
-            <button onclick="closeModal('modal-quick-add')" class="text-slate-400 hover:text-white text-2xl transition-colors"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-            <button onclick="openModal('modal-gasto'); closeModal('modal-quick-add')" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-fintech-rose/10 border border-fintech-rose/30 hover:bg-fintech-rose/20 transition-colors">
-                <div class="w-12 h-12 rounded-full bg-fintech-rose/20 flex items-center justify-center"><i class="fas fa-arrow-down text-fintech-rose text-lg"></i></div>
-                <span class="text-fintech-rose font-medium text-sm">Gasto</span>
-            </button>
-            <button onclick="openModal('modal-ingreso'); closeModal('modal-quick-add')" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-fintech-emerald/10 border border-fintech-emerald/30 hover:bg-fintech-emerald/20 transition-colors">
-                <div class="w-12 h-12 rounded-full bg-fintech-emerald/20 flex items-center justify-center"><i class="fas fa-arrow-up text-fintech-emeraldLight text-lg"></i></div>
-                <span class="text-fintech-emeraldLight font-medium text-sm">Ingreso</span>
-            </button>
-            <button onclick="openModal('modal-ahorro'); closeModal('modal-quick-add')" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-fintech-cyan/10 border border-fintech-cyan/30 hover:bg-fintech-cyan/20 transition-colors">
-                <div class="w-12 h-12 rounded-full bg-fintech-cyan/20 flex items-center justify-center"><i class="fas fa-piggy-bank text-fintech-cyan text-lg"></i></div>
-                <span class="text-fintech-cyan font-medium text-sm">Ahorro</span>
-            </button>
-        </div>
-    </div>
-</div>
-
 <!-- Modal Gasto -->
 <div id="modal-gasto" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
     <div class="bg-fintech-card rounded-3xl shadow-2xl max-w-md w-full p-6 border border-fintech-border max-h-[90vh] overflow-y-auto">
@@ -414,6 +390,7 @@
             <div><label class="form-label">Monto</label>{{ form_gasto.monto }}</div>
             <div><label class="form-label">Descripción</label>{{ form_gasto.descripcion }}</div>
             <div><label class="form-label">Categoría</label>{{ form_gasto.categoria }}</div>
+            <div><label class="form-label">Subcategoría (opcional)</label>{{ form_gasto.subcategoria }}</div>
             <label class="flex items-center gap-2 text-sm text-slate-400">{{ form_gasto.es_gasto_fijo }} Guardar como gasto fijo</label>
             <button type="submit" class="w-full bg-fintech-rose hover:bg-rose-600 text-white py-3.5 rounded-xl font-semibold transition-colors">Registrar gasto</button>
         </form>
@@ -540,11 +517,25 @@ function closeModal(id) {
     el.classList.add('hidden');
     el.classList.remove('flex');
 }
-// Override the global quick-add to open the modal on the dashboard.
-window.finanzasQuickAdd = function () { openModal('modal-quick-add'); };
-
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof initCOPInputs === 'function') initCOPInputs();
+
+    // Vincular subcategorías dinámicas en el modal de nuevo gasto
+    const modalGasto = document.getElementById('modal-gasto');
+    if (modalGasto && typeof vincularSubcategoriasDinamicas === 'function') {
+        vincularSubcategoriasDinamicas(
+            modalGasto.querySelector('select[name="categoria"]'),
+            modalGasto.querySelector('select[name="subcategoria"]')
+        );
+    }
+
+    // Abrir modal directo si viene desde Acción Rápida (?accion=gasto|ingreso|ahorro)
+    const params = new URLSearchParams(window.location.search);
+    const accion = params.get('accion');
+    if (accion && document.getElementById('modal-' + accion)) {
+        openModal('modal-' + accion);
+    }
+
     {% if chart_data != "[]" %}
     initPieChart('chartGastos', {{ chart_labels|safe }}, {{ chart_data|safe }}, {{ chart_colors|safe }}, false);
     {% endif %}

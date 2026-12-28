@@ -13,3 +13,9 @@ __v0_jsx-dev-runtime.ts
 node_modules
 .next/
 .DS_Store
+__pycache__/
+*.pyc
+db.sqlite3
+*.sqlite3-journal
+media/
+staticfiles/

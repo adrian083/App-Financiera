@@ -258,6 +258,17 @@
                 <span class="text-white font-bold text-base tracking-tight">FinanzasApp</span>
             </a>
             <div class="flex items-center gap-2">
+                <button type="button" onclick="abrirAsistenteVoz()" title="Comando de voz" aria-label="Comando de voz" class="w-10 h-10 rounded-full glass border border-fintech-border flex items-center justify-center text-fintech-emeraldLight hover:border-fintech-emerald/50 active:scale-95">
+                    <i class="fas fa-microphone text-sm"></i>
+                </button>
+                <button type="button" onclick="abrirNotificaciones()" title="Notificaciones" class="relative w-10 h-10 rounded-full glass border border-fintech-border flex items-center justify-center text-slate-200 active:scale-95">
+                    <i class="fas fa-bell text-sm"></i>
+                    {% if notificaciones_count > 0 %}
+                    <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-fintech-rose text-white text-[10px] font-extrabold rounded-full flex items-center justify-center shadow-lg animate-pulse">
+                        {{ notificaciones_count }}
+                    </span>
+                    {% endif %}
+                </button>
                 <button type="button" data-privacy-toggle title="Ocultar/mostrar saldos" aria-label="Alternar modo privacidad" class="w-10 h-10 rounded-full glass border border-fintech-border flex items-center justify-center text-slate-200 active:scale-95">
                     <i class="fas fa-eye text-sm" data-privacy-icon></i>
                 </button>
@@ -288,13 +299,26 @@
                     <span class="font-semibold text-sm">{{ moneda_activa.codigo }}</span>
                     <span class="text-slate-400 text-xs">{{ moneda_activa.simbolo }}</span>
                 </a>
+                <button type="button" onclick="abrirAsistenteVoz()" class="w-11 h-11 rounded-xl bg-fintech-card border border-fintech-border flex items-center justify-center text-fintech-emeraldLight hover:text-white hover:border-fintech-emerald/50 transition-colors" title="Comando de voz" aria-label="Comando de voz">
+                    <i class="fas fa-microphone text-lg"></i>
+                </button>
                 <button type="button" data-privacy-toggle class="w-11 h-11 rounded-xl bg-fintech-card border border-fintech-border flex items-center justify-center text-slate-300 hover:text-white hover:border-slate-500 transition-colors" title="Ocultar/mostrar saldos" aria-label="Alternar modo privacidad">
                     <i class="fas fa-eye text-lg" data-privacy-icon></i>
                 </button>
+                <div class="relative">
+                    <button type="button" onclick="abrirNotificaciones()" class="relative w-11 h-11 rounded-xl bg-fintech-card border border-fintech-border flex items-center justify-center text-slate-300 hover:text-white hover:border-fintech-cyan/50 transition-colors" title="Notificaciones" aria-label="Ver notificaciones">
+                        <i class="fas fa-bell text-lg"></i>
+                        {% if notificaciones_count > 0 %}
+                        <span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 bg-fintech-rose text-white text-[11px] font-extrabold rounded-full flex items-center justify-center shadow-lg shadow-fintech-rose/50 animate-pulse">
+                            {{ notificaciones_count }}
+                        </span>
+                        {% endif %}
+                    </button>
+                </div>
                 <a href="{% url 'perfil' %}" title="Mi perfil">
                     {% include 'partials/avatar.html' with size='w-11 h-11' text='text-lg' %}
                 </a>
-                <button type="button" onclick="finanzasQuickAdd()" class="flex items-center gap-2 px-5 h-11 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white font-semibold hover:scale-[1.03] active:scale-[0.98] transition-all glow-emerald">
+                <button type="button" onclick="finanzasQuickAdd()" class="flex items-center gap-2 px-5 h-11 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white font-semibold hover:scale-[1.03] active:scale-[0.98] transition-all glow-emerald shadow-lg shadow-fintech-emerald/20">
                     <i class="fas fa-plus"></i>
                     <span>Registrar</span>
                 </button>
@@ -305,13 +329,13 @@
             {% if messages %}
             <div class="mb-6 space-y-2">
                 {% for message in messages %}
-                <div class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm border
+                <div class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm border shadow-md
                     {% if message.tags == 'success' %}bg-fintech-emerald/10 text-fintech-emeraldLight border-fintech-emerald/30
                     {% elif message.tags == 'error' %}bg-fintech-rose/10 text-fintech-rose border-fintech-rose/30
                     {% elif message.tags == 'warning' %}bg-amber-500/10 text-amber-300 border-amber-500/30
                     {% else %}bg-fintech-cyan/10 text-fintech-cyan border-fintech-cyan/30{% endif %}">
-                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-times-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
-                    <span>{{ message }}</span>
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-times-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} text-base"></i>
+                    <span class="flex-1 font-medium">{{ message }}</span>
                 </div>
                 {% endfor %}
             </div>
@@ -320,46 +344,39 @@
         </main>
     </div>
 
-    <!-- ===================== MOBILE BOTTOM NAV ===================== -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-strong border-t border-fintech-border">
-        <div class="flex items-center overflow-x-auto px-2 py-2 scrollbar-hide gap-1">
-            <a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1 py-1 px-3 min-w-[60px] {% if url_name == 'dashboard' %}text-fintech-emeraldLight{% else %}text-slate-400{% endif %}">
+    <!-- ===================== MOBILE BOTTOM NAV (5 SLOTS PERFECTAMENTE CENTRADOS) ===================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-strong border-t border-fintech-border shadow-2xl pb-[env(safe-area-inset-bottom)]">
+        <div class="grid grid-cols-5 items-center h-16 max-w-md mx-auto px-2">
+            <!-- 1. Inicio -->
+            <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center py-1 transition-transform active:scale-90 {% if url_name == 'dashboard' %}text-fintech-emeraldLight font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
                 <i class="fas fa-home text-lg"></i>
-                <span class="text-[11px] font-medium">Inicio</span>
+                <span class="text-[10px] mt-0.5 tracking-tight">Inicio</span>
             </a>
-            <a href="{% url 'gastos_fijos_lista' %}" class="flex flex-col items-center gap-1 py-1 px-3 min-w-[60px] {% if url_name == 'gastos_fijos_lista' %}text-fintech-emeraldLight{% else %}text-slate-400{% endif %}">
-                <i class="fas fa-calendar-alt text-lg"></i>
-                <span class="text-[11px] font-medium">Gastos</span>
+
+            <!-- 2. Gastos -->
+            <a href="{% url 'gastos_fijos_lista' %}" class="flex flex-col items-center justify-center py-1 transition-transform active:scale-90 {% if url_name == 'gastos_fijos_lista' %}text-fintech-emeraldLight font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
+                <i class="fas fa-receipt text-lg"></i>
+                <span class="text-[10px] mt-0.5 tracking-tight">Gastos</span>
             </a>
-            <a href="{% url 'calendario' %}" class="flex flex-col items-center gap-1 py-1 px-3 min-w-[60px] {% if url_name == 'calendario' %}text-fintech-emeraldLight{% else %}text-slate-400{% endif %}">
-                <i class="fas fa-calendar text-lg"></i>
-                <span class="text-[11px] font-medium">Calendario</span>
-            </a>
-            <a href="{% url 'categorias_lista' %}" class="flex flex-col items-center gap-1 py-1 px-3 min-w-[60px] {% if url_name == 'categorias_lista' %}text-fintech-emeraldLight{% else %}text-slate-400{% endif %}">
-                <i class="fas fa-tags text-lg"></i>
-                <span class="text-[11px] font-medium">Categorías</span>
-            </a>
-            <div class="flex justify-center px-2">
-                <button type="button" onclick="finanzasQuickAdd()" class="relative -top-2 w-12 h-12 rounded-full bg-gradient-to-br from-fintech-emerald to-fintech-cyan text-white glow-emerald flex items-center justify-center hover:scale-110 active:scale-95 transition-transform shrink-0">
+
+            <!-- 3. Botón Central [+] Flotante -->
+            <div class="flex items-center justify-center">
+                <button type="button" onclick="finanzasQuickAdd()" aria-label="Menú de registro rápido" class="relative -top-3 w-13 h-13 w-12 h-12 rounded-full bg-gradient-to-tr from-fintech-emerald via-emerald-400 to-fintech-cyan text-white shadow-lg shadow-fintech-emerald/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all glow-emerald border-2 border-slate-900">
                     <i class="fas fa-plus text-xl"></i>
                 </button>
             </div>
-            <a href="{% url 'dashboard_ahorros' %}" class="flex flex-col items-center gap-1 py-1 px-3 min-w-[60px] {% if url_name == 'dashboard_ahorros' %}text-fintech-emeraldLight{% else %}text-slate-400{% endif %}">
+
+            <!-- 4. Ahorros -->
+            <a href="{% url 'dashboard_ahorros' %}" class="flex flex-col items-center justify-center py-1 transition-transform active:scale-90 {% if url_name == 'dashboard_ahorros' or url_name == 'inversiones_detalle' %}text-fintech-emeraldLight font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
                 <i class="fas fa-piggy-bank text-lg"></i>
-                <span class="text-[11px] font-medium">Ahorros</span>
+                <span class="text-[10px] mt-0.5 tracking-tight">Ahorros</span>
             </a>
-            <a href="{% url 'backup_gestion' %}" class="flex flex-col items-center gap-1 py-1 px-3 min-w-[60px] {% if url_name == 'backup_gestion' or url_name == 'backup_descargar' or url_name == 'backup_restaurar' %}text-fintech-emeraldLight{% else %}text-slate-400{% endif %}">
-                <i class="fas fa-database text-lg"></i>
-                <span class="text-[11px] font-medium">Backup</span>
-            </a>
-            <a href="{% url 'historico_meses' %}" class="flex flex-col items-center gap-1 py-1 px-3 min-w-[60px] {% if url_name == 'historico_meses' %}text-fintech-emeraldLight{% else %}text-slate-400{% endif %}">
-                <i class="fas fa-chart-line text-lg"></i>
-                <span class="text-[11px] font-medium">Histórico</span>
-            </a>
-            <a href="{% url 'configuracion_editar' %}" class="flex flex-col items-center gap-1 py-1 px-3 min-w-[60px] {% if url_name == 'configuracion_editar' %}text-fintech-emeraldLight{% else %}text-slate-400{% endif %}">
-                <i class="fas fa-cog text-lg"></i>
-                <span class="text-[11px] font-medium">Ajustes</span>
-            </a>
+
+            <!-- 5. Menú Más -->
+            <button type="button" onclick="abrirMenuMas()" aria-label="Más opciones" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 transition-transform active:scale-90">
+                <i class="fas fa-bars text-lg"></i>
+                <span class="text-[10px] mt-0.5 tracking-tight">Más</span>
+            </button>
         </div>
     </nav>
     {% endwith %}
@@ -369,14 +386,413 @@
     </main>
 {% endif %}
 
+    <!-- ===================== MODAL: CENTRO DE NOTIFICACIONES ===================== -->
+    <div id="modal-notificaciones" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="cerrarNotificaciones()"></div>
+        <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+            <div class="w-screen max-w-md glass-strong border-l border-fintech-border shadow-2xl flex flex-col animate-fade-in">
+                <!-- Header -->
+                <div class="px-6 py-5 border-b border-fintech-border flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-fintech-cyan/15 border border-fintech-cyan/30 flex items-center justify-center text-fintech-cyan">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold text-base">Notificaciones</h3>
+                            <p class="text-xs text-slate-400">{{ notificaciones_count }} pendiente{{ notificaciones_count|pluralize:"s" }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        {% if notificaciones_count > 0 %}
+                        <form method="post" action="{% url 'marcar_todas_notificaciones_leidas' %}" data-no-lock>
+                            {% csrf_token %}
+                            <button type="submit" title="Marcar todas como leídas" class="text-xs font-semibold text-fintech-cyan hover:underline px-2 py-1 rounded bg-fintech-cyan/10">
+                                Leer todas
+                            </button>
+                        </form>
+                        {% endif %}
+                        <button type="button" onclick="cerrarNotificaciones()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center justify-center">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Notificaciones -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-hide">
+                    {% if notificaciones %}
+                        {% for n in notificaciones %}
+                        <div id="notif-item-{{ forloop.counter }}" class="relative group p-4 rounded-2xl border transition-all duration-200
+                            {% if n.nivel == 'alerta' %}bg-fintech-rose/10 border-fintech-rose/30 hover:border-fintech-rose/60
+                            {% elif n.nivel == 'aviso' %}bg-amber-500/10 border-amber-500/30 hover:border-amber-500/60
+                            {% else %}bg-fintech-cyan/10 border-fintech-cyan/30 hover:border-fintech-cyan/60{% endif %}">
+                            <div class="flex items-start gap-3">
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm
+                                    {% if n.nivel == 'alerta' %}bg-fintech-rose/20 text-fintech-rose
+                                    {% elif n.nivel == 'aviso' %}bg-amber-500/20 text-amber-300
+                                    {% else %}bg-fintech-cyan/20 text-fintech-cyan{% endif %}">
+                                    <i class="fas {{ n.icono|default:'fa-info' }}"></i>
+                                </div>
+                                <div class="flex-1 min-w-0 pr-6">
+                                    <div class="flex items-center justify-between gap-1 mb-1">
+                                        <h4 class="text-sm font-semibold text-white truncate">{{ n.titulo }}</h4>
+                                        <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded
+                                            {% if n.nivel == 'alerta' %}bg-fintech-rose/20 text-fintech-rose
+                                            {% elif n.nivel == 'aviso' %}bg-amber-500/20 text-amber-300
+                                            {% else %}bg-fintech-cyan/20 text-fintech-cyan{% endif %}">
+                                            {{ n.tipo }}
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-slate-300 leading-relaxed">{{ n.detalle }}</p>
+                                    {% if n.url and n.url != '#' %}
+                                    <a href="{{ n.url }}" class="inline-flex items-center gap-1 text-xs font-semibold text-fintech-emeraldLight hover:underline mt-2">
+                                        <span>Ir a la acción</span>
+                                        <i class="fas fa-chevron-right text-[10px]"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                                <!-- Botón individual de descartar / marcar leída -->
+                                <button type="button" onclick="marcarNotificacionLeida('{{ n.clave }}', 'notif-item-{{ forloop.counter }}')" title="Marcar como leída" class="absolute top-3 right-3 w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/60 flex items-center justify-center transition-colors">
+                                    <i class="fas fa-check text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="h-full flex flex-col items-center justify-center text-center p-8">
+                            <div class="w-16 h-16 rounded-2xl bg-fintech-card border border-fintech-border flex items-center justify-center text-fintech-emeraldLight text-2xl mb-4">
+                                <i class="fas fa-shield-halved"></i>
+                            </div>
+                            <h4 class="text-white font-bold text-base mb-1">¡Todo al día!</h4>
+                            <p class="text-xs text-slate-400 max-w-xs">No tienes pagos vencidos, cierres pendientes ni alertas de saldo en este momento.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MODAL: MENÚ DE ACCIÓN RÁPIDA (BOTÓN +) ===================== -->
+    <div id="modal-quick-add" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="cerrarQuickAdd()"></div>
+        <div class="fixed inset-x-0 bottom-0 lg:inset-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 max-w-md w-full p-4">
+            <div class="glass-strong border border-fintech-border rounded-3xl p-6 shadow-2xl animate-fade-in-up">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-fintech-border">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-fintech-emerald to-fintech-cyan flex items-center justify-center text-white shadow-md">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold text-lg tracking-tight">Acción Rápida</h3>
+                            <p class="text-xs text-slate-400">¿Qué deseas registrar hoy?</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cerrarQuickAdd()" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5">
+                    <!-- Gasto -->
+                    <button type="button" onclick="ejecutarAccionRapida('gasto')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-2xl bg-fintech-card/80 border border-fintech-border hover:border-fintech-rose/50 hover:bg-fintech-rose/10 transition-all group">
+                        <div class="w-11 h-11 rounded-xl bg-fintech-rose/20 text-fintech-rose flex items-center justify-center text-lg group-hover:scale-110 transition-transform shrink-0">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-white font-bold text-sm">Registrar Gasto</h4>
+                                <span class="text-xs text-slate-400 group-hover:text-fintech-rose font-medium">Egreso</span>
+                            </div>
+                            <p class="text-xs text-slate-400 truncate">Alimentación, compras, transportes o salidas</p>
+                        </div>
+                    </button>
+
+                    <!-- Ingreso -->
+                    <button type="button" onclick="ejecutarAccionRapida('ingreso')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-2xl bg-fintech-card/80 border border-fintech-border hover:border-fintech-emerald/50 hover:bg-fintech-emerald/10 transition-all group">
+                        <div class="w-11 h-11 rounded-xl bg-fintech-emerald/20 text-fintech-emeraldLight flex items-center justify-center text-lg group-hover:scale-110 transition-transform shrink-0">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-white font-bold text-sm">Registrar Ingreso</h4>
+                                <span class="text-xs text-slate-400 group-hover:text-fintech-emeraldLight font-medium">Extra</span>
+                            </div>
+                            <p class="text-xs text-slate-400 truncate">Bonos, honorarios, ventas o dividendos</p>
+                        </div>
+                    </button>
+
+                    <!-- Gasto Fijo -->
+                    <button type="button" onclick="ejecutarAccionRapida('fijo')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-2xl bg-fintech-card/80 border border-fintech-border hover:border-purple-500/50 hover:bg-purple-500/10 transition-all group">
+                        <div class="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform shrink-0">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-white font-bold text-sm">Nuevo Gasto Fijo</h4>
+                                <span class="text-xs text-slate-400 group-hover:text-purple-400 font-medium">Recurrente</span>
+                            </div>
+                            <p class="text-xs text-slate-400 truncate">Arriendo, servicios públicos o suscripciones</p>
+                        </div>
+                    </button>
+
+                    <!-- Enviar a Ahorro -->
+                    <button type="button" onclick="ejecutarAccionRapida('ahorro')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-2xl bg-fintech-card/80 border border-fintech-border hover:border-fintech-cyan/50 hover:bg-fintech-cyan/10 transition-all group">
+                        <div class="w-11 h-11 rounded-xl bg-fintech-cyan/20 text-fintech-cyan flex items-center justify-center text-lg group-hover:scale-110 transition-transform shrink-0">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-white font-bold text-sm">Transferir a Ahorro</h4>
+                                <span class="text-xs text-slate-400 group-hover:text-fintech-cyan font-medium">Meta</span>
+                            </div>
+                            <p class="text-xs text-slate-400 truncate">Fondo de emergencia o metas activas</p>
+                        </div>
+                    </button>
+
+                    <!-- Nueva Inversión -->
+                    <button type="button" onclick="ejecutarAccionRapida('inversion')" class="w-full text-left flex items-center gap-4 p-3.5 rounded-2xl bg-fintech-card/80 border border-fintech-border hover:border-amber-500/50 hover:bg-amber-500/10 transition-all group">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform shrink-0">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-white font-bold text-sm">Nueva Inversión</h4>
+                                <span class="text-xs text-slate-400 group-hover:text-amber-400 font-medium">Portafolio</span>
+                            </div>
+                            <p class="text-xs text-slate-400 truncate">CDT, acciones, fondos indexados o divisas</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MODAL: MÁS OPCIONES (MÓVIL) ===================== -->
+    <div id="modal-menu-mas" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="cerrarMenuMas()"></div>
+        <div class="fixed inset-x-0 bottom-0 max-w-md mx-auto p-4">
+            <div class="glass-strong border border-fintech-border rounded-3xl p-6 shadow-2xl animate-fade-in-up">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-fintech-border">
+                    <h3 class="text-white font-bold text-lg">Más Opciones</h3>
+                    <button type="button" onclick="cerrarMenuMas()" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <a href="{% url 'historico_meses' %}" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-fintech-card/70 border border-fintech-border hover:border-fintech-cyan/40 text-center group">
+                        <div class="w-11 h-11 rounded-xl bg-fintech-cyan/15 text-fintech-cyan flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-200">Histórico</span>
+                    </a>
+                    <a href="{% url 'calendario' %}" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-fintech-card/70 border border-fintech-border hover:border-fintech-emerald/40 text-center group">
+                        <div class="w-11 h-11 rounded-xl bg-fintech-emerald/15 text-fintech-emeraldLight flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-calendar-days"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-200">Calendario</span>
+                    </a>
+                    <a href="{% url 'categorias_lista' %}" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-fintech-card/70 border border-fintech-border hover:border-amber-500/40 text-center group">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-200">Categorías</span>
+                    </a>
+                    <a href="{% url 'inversiones_detalle' %}" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-fintech-card/70 border border-fintech-border hover:border-indigo-500/40 text-center group">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-200">Inversiones</span>
+                    </a>
+                    <a href="{% url 'backup_gestion' %}" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-fintech-card/70 border border-fintech-border hover:border-teal-500/40 text-center group">
+                        <div class="w-11 h-11 rounded-xl bg-teal-500/15 text-teal-400 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-200">Backup</span>
+                    </a>
+                    <a href="{% url 'configuracion_editar' %}" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-fintech-card/70 border border-fintech-border hover:border-slate-500/40 text-center group">
+                        <div class="w-11 h-11 rounded-xl bg-slate-700/50 text-slate-300 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-200">Ajustes</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if user.is_authenticated %}
+    <!-- ===================== MODAL: ASISTENTE DE VOZ ===================== -->
+    <div id="modal-voz" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="cerrarAsistenteVoz()"></div>
+        <div class="fixed inset-x-0 bottom-0 lg:inset-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 max-w-md w-full p-4">
+            <div class="glass-strong border border-fintech-border rounded-3xl p-6 shadow-2xl animate-fade-in-up space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-fintech-border">
+                    <div class="flex items-center gap-3">
+                        <span id="voz-estado-badge" class="w-9 h-9 rounded-xl bg-fintech-cyan/20 text-fintech-cyan flex items-center justify-center">
+                            <i class="fas fa-wave-square text-sm"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-white font-bold text-base">Comando de Voz</h3>
+                            <p id="voz-estado-texto" class="text-xs text-slate-300">Toca el micrófono para dictar.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cerrarAsistenteVoz()" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Botón central de micrófono + entrada editable -->
+                <div class="flex flex-col items-center gap-3 py-1">
+                    <button type="button" id="voz-btn-mic" onclick="iniciarEscuchaVoz()" aria-label="Iniciar o detener micrófono"
+                        class="w-16 h-16 rounded-full bg-gradient-to-tr from-fintech-emerald to-fintech-cyan text-white flex items-center justify-center shadow-lg transition-all active:scale-95">
+                        <i id="voz-btn-mic-icon" class="fas fa-microphone text-xl"></i>
+                    </button>
+                    <div class="w-full flex gap-2">
+                        <input type="text" id="voz-input-texto" placeholder='Ej: "Gasto de 25 mil en almuerzo"'
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();interpretarComandoManual();}"
+                            class="flex-1 h-10 px-3 rounded-xl bg-fintech-card border border-fintech-border text-white text-xs focus:border-fintech-cyan focus:outline-none">
+                        <button type="button" onclick="interpretarComandoManual()" title="Interpretar texto"
+                            class="px-3 h-10 rounded-xl bg-fintech-card border border-fintech-border text-fintech-cyan hover:border-fintech-cyan/60 text-xs font-semibold">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Confirmación Editable (para acciones que modifican datos) -->
+                <div id="voz-confirmacion-box" class="hidden rounded-2xl bg-slate-900/80 border border-fintech-emerald/40 p-4 space-y-3">
+                    <h4 id="voz-conf-titulo" class="text-sm font-bold text-fintech-emeraldLight">Confirmar acción</h4>
+                    <p id="voz-conf-resumen" class="hidden text-xs text-slate-300 leading-relaxed"></p>
+
+                    <div id="voz-conf-campos-mov" class="space-y-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Monto</label>
+                            <input type="text" id="voz-conf-monto" data-cop="true" class="w-full h-10 px-3 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm input-cop focus:border-fintech-cyan focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Descripción</label>
+                            <input type="text" id="voz-conf-desc" class="w-full h-10 px-3 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none">
+                        </div>
+                        <div id="voz-conf-cat-wrap">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Categoría</label>
+                            <select id="voz-conf-cat" class="w-full h-10 px-3 rounded-xl bg-fintech-card border border-fintech-border text-white text-sm focus:border-fintech-cyan focus:outline-none"></select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" onclick="cerrarAsistenteVoz()" class="flex-1 py-2.5 rounded-xl bg-fintech-card border border-fintech-border text-slate-300 hover:text-white text-xs font-semibold">Cancelar</button>
+                        <button type="button" id="voz-btn-confirmar" onclick="confirmarComandoVoz()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-fintech-emerald to-fintech-cyan text-white text-xs font-bold hover:opacity-90">Confirmar y guardar</button>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-500 text-center">
+                    Prueba: "Gasto de 20 mil en café", "Ingreso de 100 mil", "¿Cuánto me queda?" o "Ir a histórico".
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     {% block modals %}{% endblock %}
 
     <script>
-        // Default quick-add behaviour: navigate to the dashboard.
-        // Pages with a quick-add modal (e.g. dashboard) override this.
+        // Global Quick Add Modal Handler
         window.finanzasQuickAdd = function () {
-            window.location.href = "{% url 'dashboard' %}";
+            const m = document.getElementById('modal-quick-add');
+            if (m) m.classList.remove('hidden');
         };
+        window.cerrarQuickAdd = function () {
+            const m = document.getElementById('modal-quick-add');
+            if (m) m.classList.add('hidden');
+        };
+        window.ejecutarAccionRapida = function (accion) {
+            cerrarQuickAdd();
+            if (accion === 'gasto' || accion === 'ingreso' || accion === 'ahorro') {
+                const modalDestino = document.getElementById('modal-' + accion);
+                if (modalDestino && typeof openModal === 'function') {
+                    openModal('modal-' + accion);
+                } else {
+                    window.location.href = "{% url 'dashboard' %}?accion=" + accion;
+                }
+            } else if (accion === 'fijo') {
+                if (typeof mostrarFormularioGasto === 'function') {
+                    mostrarFormularioGasto('fijo');
+                } else {
+                    window.location.href = "{% url 'gastos_fijos_lista' %}?tab=fijo";
+                }
+            } else if (accion === 'inversion') {
+                if (document.getElementById('modal-crear-inversion') && typeof openModal === 'function') {
+                    openModal('modal-crear-inversion');
+                } else {
+                    window.location.href = "{% url 'inversiones_detalle' %}?accion=crear";
+                }
+            }
+        };
+
+        // Helper global para cargar subcategorías dinámicamente según la categoría elegida
+        window.vincularSubcategoriasDinamicas = function (selectCat, selectSub) {
+            if (!selectCat || !selectSub) return;
+            selectCat.addEventListener('change', function () {
+                const catId = this.value;
+                const valorPrevio = selectSub.value;
+                selectSub.innerHTML = '<option value="">---------</option>';
+                if (!catId) return;
+                fetch("{% url 'subcategorias_ajax' %}?categoria_id=" + encodeURIComponent(catId))
+                    .then(r => r.json())
+                    .then(data => {
+                        (data.subcategorias || []).forEach(sub => {
+                            const opt = document.createElement('option');
+                            opt.value = sub.id;
+                            opt.textContent = sub.nombre;
+                            if (String(sub.id) === String(valorPrevio)) opt.selected = true;
+                            selectSub.appendChild(opt);
+                        });
+                    })
+                    .catch(() => {});
+            });
+        };
+
+        // Centro de Notificaciones Handlers
+        window.abrirNotificaciones = function () {
+            const m = document.getElementById('modal-notificaciones');
+            if (m) m.classList.remove('hidden');
+        };
+        window.cerrarNotificaciones = function () {
+            const m = document.getElementById('modal-notificaciones');
+            if (m) m.classList.add('hidden');
+        };
+
+        // Marcar notificación individual como leída vía AJAX
+        window.marcarNotificacionLeida = function (clave, itemId) {
+            fetch('/notificaciones/marcar-leida/' + encodeURIComponent(clave) + '/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    const el = document.getElementById(itemId);
+                    if (el) {
+                        el.style.opacity = '0';
+                        el.style.transform = 'translateX(20px)';
+                        setTimeout(() => el.remove(), 250);
+                    }
+                }
+            })
+            .catch(err => console.error('Error al marcar notificación:', err));
+        };
+
+        // Menú Más (móvil)
+        window.abrirMenuMas = function () {
+            const m = document.getElementById('modal-menu-mas');
+            if (m) m.classList.remove('hidden');
+        };
+        window.cerrarMenuMas = function () {
+            const m = document.getElementById('modal-menu-mas');
+            if (m) m.classList.add('hidden');
+        };
+
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof initCOPInputs === 'function') initCOPInputs();
         });
@@ -408,37 +824,41 @@
             sincronizarIconos();
         })();
 
-        // ===== Prevención global de doble clic / envíos duplicados =====
-        // Al enviar cualquier <form>, deshabilita su botón de submit y muestra
-        // un estado de carga para evitar registros duplicados en móvil o PC.
+        // ===== Prevención global de doble clic con Spinner Animado sin alterar layout =====
         (function () {
             document.addEventListener('submit', function (e) {
                 var form = e.target;
                 if (!form || form.tagName !== 'FORM') return;
-                // Permitir opt-out con el atributo data-no-lock
                 if (form.hasAttribute('data-no-lock')) return;
-                // Si el navegador bloqueó el envío por validación, no hacer nada
                 if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
 
                 var botones = form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])');
                 botones.forEach(function (btn) {
                     if (btn.disabled) return;
-                    // Guardar contenido original por si hay que restaurarlo
+
+                    // Medir y fijar dimensiones exactas antes de cambiar contenido
+                    var rect = btn.getBoundingClientRect();
+                    if (rect.width > 0) {
+                        btn.style.width = rect.width + 'px';
+                        btn.style.height = rect.height + 'px';
+                    }
+
                     if (btn.tagName === 'BUTTON') {
                         btn.dataset.originalHtml = btn.innerHTML;
-                        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Procesando...';
+                        btn.innerHTML = '<span class="inline-flex items-center justify-center w-full h-full"><i class="fas fa-circle-notch fa-spin text-base leading-none"></i></span>';
                     } else {
                         btn.dataset.originalValue = btn.value;
-                        btn.value = 'Procesando...';
+                        btn.value = '...';
                     }
-                    // Deshabilitar tras el envío para no cancelar el submit nativo
                     setTimeout(function () { btn.disabled = true; }, 0);
                 });
 
-                // Red de seguridad: reactivar si el usuario vuelve atrás (bfcache)
+                // Red de seguridad: reactivar a los 12 segundos si la respuesta se demora
                 setTimeout(function () {
                     botones.forEach(function (btn) {
                         btn.disabled = false;
+                        btn.style.width = '';
+                        btn.style.height = '';
                         if (btn.tagName === 'BUTTON' && btn.dataset.originalHtml !== undefined) {
                             btn.innerHTML = btn.dataset.originalHtml;
                         } else if (btn.dataset.originalValue !== undefined) {
@@ -448,11 +868,12 @@
                 }, 12000);
             }, true);
 
-            // Restaurar botones si la página se recupera desde la caché del navegador
             window.addEventListener('pageshow', function (ev) {
                 if (!ev.persisted) return;
                 document.querySelectorAll('button[disabled], input[type="submit"][disabled]').forEach(function (btn) {
                     btn.disabled = false;
+                    btn.style.width = '';
+                    btn.style.height = '';
                     if (btn.tagName === 'BUTTON' && btn.dataset.originalHtml !== undefined) {
                         btn.innerHTML = btn.dataset.originalHtml;
                     } else if (btn.dataset.originalValue !== undefined) {
@@ -461,12 +882,23 @@
                 });
             });
         })();
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {
                 navigator.serviceWorker.register('{% static "js/service-worker.js" %}').catch(function () {});
             });
         }
     </script>
+    {% if user.is_authenticated %}
+    <script>
+        window.FINANZAS_VOZ_URLS = {
+            csrf: '{{ csrf_token }}',
+            interpretar: '{% url "comando_voz_interpretar" %}',
+            ejecutar: '{% url "comando_voz_ejecutar" %}'
+        };
+    </script>
+    <script src="{% static 'js/voice.js' %}" defer></script>
+    {% endif %}
     {% block extra_js %}{% endblock %}
 </body>
 </html>
